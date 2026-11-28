@@ -1,4 +1,4 @@
-use crate::domain::{Product, ProductId, ProductRepository, OrganizationId};
+use crate::domain::{OrganizationId, Product, ProductId, ProductRepository};
 use crate::errors::ProductBusinessErrors;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
@@ -9,7 +9,7 @@ use tracing::error;
 use tsid::TSID;
 
 const PRODUCT_SELECT: &str = r#"
-    SELECT id, organization_id, name, description, sku, price,
+    SELECT id, organization_id, name, description, sku, price::DOUBLE PRECISION AS price,
            deleted, created_at, updated_at, created_by, updated_by
     FROM products
     WHERE deleted = FALSE
@@ -120,7 +120,11 @@ impl ProductRepository for PostgresProductRepository {
         Ok(saved)
     }
 
-    async fn find_by_id(&self, conn: &mut PgConnection, id: TSID) -> Result<Product, BusinessError> {
+    async fn find_by_id(
+        &self,
+        conn: &mut PgConnection,
+        id: TSID,
+    ) -> Result<Product, BusinessError> {
         let id_raw = id.number() as i64;
         let mut query = QueryBuilder::<sqlx::Postgres>::new(PRODUCT_SELECT);
         let row = query

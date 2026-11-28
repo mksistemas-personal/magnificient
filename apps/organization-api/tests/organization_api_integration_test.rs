@@ -1,52 +1,14 @@
 use axum::body::{Body, to_bytes};
-use axum::http::{Request, StatusCode, header};
-use messaging::RabbitMqConfig;
-use organizacao_api::adapters::api::{AppState, create_router};
-use organizacao_api::config::organization_config::{
-    DatabaseConfig, LoggingConfig, OrganizationAppConfig, ServerConfig,
-};
+use axum::http::{Method, Request, StatusCode, header};
+use integration_test_support::http::{json_request, response_json};
+use organizacao_api::adapters::api::create_router;
 use serde_json::{Value, json};
-use std::sync::Arc;
 use tower::ServiceExt;
 
+mod common;
+
 fn setup_test_app() -> axum::Router {
-    let config = OrganizationAppConfig {
-        server: ServerConfig {
-            host: "127.0.0.1".to_string(),
-            port: 8080,
-        },
-        database: DatabaseConfig {
-            host: "localhost".to_string(),
-            port: 5432,
-            name: "test_db".to_string(),
-            username: "admin".to_string(),
-            password: "secret".to_string(),
-            max_connections: None,
-            min_connections: None,
-            acquire_timeout_secs: None,
-        },
-        rabbitmq: RabbitMqConfig {
-            rabbitmq_url: "amqp://rabbitmq:rabbitmq@localhost:5672/%2f".to_string(),
-            rabbitmq_prefetch_count: 10,
-            rabbitmq_reconnect_max_attempts: 0,
-            rabbitmq_reconnect_initial_ms: 1000,
-            rabbitmq_reconnect_max_ms: 30000,
-            rabbitmq_retry_max_attempts: 3,
-            rabbitmq_retry_initial_ms: 1000,
-            rabbitmq_retry_max_ms: 10000,
-        },
-        logging: LoggingConfig {
-            level: "debug".to_string(),
-        },
-    };
-    let db = database::DatabaseConnection::connect_lazy_with_config(
-        &config.database.to_connection_config(),
-    );
-    let repository = organizacao_api::infrastructure::InMemoryOrganizationRepository::new();
-    let address_repository =
-        shared::entities::InMemoryAddressRepository::new();
-    let state =
-        AppState::new_with_repositories(Arc::new(config), db, repository, address_repository);
+    let (state, _) = common::setup_test_state();
     create_router(state)
 }
 
@@ -64,20 +26,16 @@ async fn test_create_and_update_organization_with_address_flow() {
 
     let res_create = app
         .clone()
-        .oneshot(
-            Request::builder()
-                .method("POST")
-                .uri("/api/v1/organizations")
-                .header(header::CONTENT_TYPE, "application/json")
-                .body(Body::from(serde_json::to_vec(&payload).unwrap()))
-                .unwrap(),
-        )
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/organizations",
+            &payload,
+        ))
         .await
         .unwrap();
 
-    assert_eq!(res_create.status(), StatusCode::CREATED);
-    let body = to_bytes(res_create.into_body(), 1024 * 64).await.unwrap();
-    let json_body: Value = serde_json::from_slice(&body).unwrap();
+    let (status, json_body) = response_json(res_create).await;
+    assert_eq!(status, StatusCode::CREATED);
     let org_id = json_body["id"].as_str().unwrap();
 
     // 2. Atualizar com endereço
@@ -101,20 +59,16 @@ async fn test_create_and_update_organization_with_address_flow() {
 
     let res_update = app
         .clone()
-        .oneshot(
-            Request::builder()
-                .method("PUT")
-                .uri(format!("/api/v1/organizations/{org_id}"))
-                .header(header::CONTENT_TYPE, "application/json")
-                .body(Body::from(serde_json::to_vec(&update_payload).unwrap()))
-                .unwrap(),
-        )
+        .oneshot(json_request(
+            Method::PUT,
+            &format!("/api/v1/organizations/{org_id}"),
+            &update_payload,
+        ))
         .await
         .unwrap();
 
-    assert_eq!(res_update.status(), StatusCode::OK);
-    let body_update = to_bytes(res_update.into_body(), 1024 * 64).await.unwrap();
-    let json_update: Value = serde_json::from_slice(&body_update).unwrap();
+    let (status, json_update) = response_json(res_update).await;
+    assert_eq!(status, StatusCode::OK);
     assert_eq!(json_update["name"], "Empresa com Endereco");
     assert_eq!(json_update["address"]["street"], "Av. Paulista");
     assert_eq!(json_update["address"]["postal_code"], "01310-100");
@@ -356,4 +310,48 @@ async fn test_create_and_get_all_organizations_flow() {
     assert_eq!(list_filtered[0]["name"], "Empresa Teste 1");
     assert_eq!(json_filtered["total_elements"], 1);
     assert_eq!(json_filtered["total_pages"], 1);
+}
+
+#[tokio::test]
+async fn test_tenant_scoped_organization_api_flow() {
+    let tenant = "tenant-integration";
+    let (mut state, _) = common::setup_test_state();
+    state.tenant = tenant.to_string();
+    let app = create_router(state);
+
+    let create_payload = json!({
+        "name": "Organização integrada",
+        "document_value": "00.000.000/0001-91",
+        "document_type": "CNPJ",
+        "created_by": "integration-test"
+    });
+    let response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri(format!("/api/v1/{tenant}/organizations"))
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(serde_json::to_vec(&create_payload).unwrap()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let body = to_bytes(response.into_body(), 1024 * 64).await.unwrap();
+    let created: Value = serde_json::from_slice(&body).unwrap();
+    let organization_id = created["id"].as_str().unwrap();
+
+    let response = app
+        .oneshot(
+            Request::builder()
+                .method("GET")
+                .uri(format!("/api/v1/{tenant}/organizations/{organization_id}"))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
 }

@@ -393,7 +393,10 @@ impl PostgresOrganizationRepository {
                         return OrganizationBusinessErrors::not_found();
                     }
                 }
-                error!("Failed to link entity to organization in the database: {:?}", err);
+                error!(
+                    "Failed to link entity to organization in the database: {:?}",
+                    err
+                );
                 BusinessError::internal(format!("Failed to persist organization link: {err}"))
             })?;
 
@@ -419,7 +422,10 @@ impl PostgresOrganizationRepository {
             .execute(&mut *conn)
             .await
             .map_err(|err| {
-                error!("Failed to unlink entity from organization in the database: {:?}", err);
+                error!(
+                    "Failed to unlink entity from organization in the database: {:?}",
+                    err
+                );
                 BusinessError::internal(format!("Failed to delete organization link: {err}"))
             })?;
 

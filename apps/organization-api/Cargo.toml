@@ -27,3 +27,6 @@ sqlx = { version = "0.9.0", features = ["runtime-tokio", "postgres", "migrate", 
 rabbit_warren = { version = "0.2.0" }
 lapin = { version = "4.12" }
 
+[dev-dependencies]
+integration-test-support = { path = "../../crates/integration-test-support" }
+

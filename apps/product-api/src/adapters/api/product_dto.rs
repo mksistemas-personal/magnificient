@@ -1,5 +1,5 @@
 use crate::application::{CreateProductRequest, UpdateProductRequest};
-use crate::domain::{Product, ProductId, OrganizationId};
+use crate::domain::{OrganizationId, Product, ProductId};
 use crate::errors::ProductBusinessErrors;
 use serde::{Deserialize, Serialize};
 use shared::entities::{AuditFields, BusinessError, default_user};

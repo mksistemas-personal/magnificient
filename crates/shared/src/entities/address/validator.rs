@@ -1,5 +1,5 @@
-use crate::entities::address::Address;
 use crate::entities::AddressBusinessErrors;
+use crate::entities::address::Address;
 use crate::errors::AddressError;
 
 pub(crate) trait AddressValidator: Send + Sync {

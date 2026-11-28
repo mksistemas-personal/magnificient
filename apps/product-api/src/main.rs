@@ -3,14 +3,14 @@ use database::{
 };
 use messaging::{MessageConsumerRegistry, RabbitMqPublisher, create_rabbitmq_client};
 use organization_contracts::v1::{EVENT_NAME, EVENT_VERSION, OrganizationEvent};
-use rabbit_warren::RmqClient;
-use std::error::Error;
-use std::sync::Arc;
 use product_api::adapters::api::{AppState, create_router};
 use product_api::adapters::consumer::OrganizationEventHandler;
 use product_api::config::ProductAppConfig;
 use product_api::constants::PRODUCT_INPUT_QUEUE;
 use product_api::infrastructure::RabbitmqSeed;
+use rabbit_warren::RmqClient;
+use std::error::Error;
+use std::sync::Arc;
 use tokio::net::TcpListener;
 use tracing::info;
 

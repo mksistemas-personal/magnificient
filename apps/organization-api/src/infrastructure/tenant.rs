@@ -15,6 +15,10 @@ pub async fn tenant_state(state: &AppState, tenant: &str) -> Result<AppState, Ap
         return Err(ApiError::BadRequest("Invalid tenant identifier".into()));
     }
 
+    if state.tenant == tenant {
+        return Ok(state.clone());
+    }
+
     let schema: Option<String> = sqlx::query_scalar(
         "SELECT schema_name FROM public.tenants WHERE slug = $1 AND active = TRUE",
     )

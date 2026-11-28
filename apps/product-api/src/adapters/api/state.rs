@@ -1,10 +1,11 @@
 use crate::application::{
-    ProductPersistence, CreateProductRequest, CreateProductService, DeleteProductRequest,
-    DeleteProductService, DeleteOrganizationProductsService, FindProductsRequest, FindProductsService,
-    GetProductByIdRequest, GetProductByIdService, UpdateProductRequest, UpdateProductService,
+    CreateProductRequest, CreateProductService, DeleteOrganizationProductsService,
+    DeleteProductRequest, DeleteProductService, FindProductsRequest, FindProductsService,
+    GetProductByIdRequest, GetProductByIdService, ProductPersistence, UpdateProductRequest,
+    UpdateProductService,
 };
 use crate::config::ProductAppConfig;
-use crate::domain::Product;
+use crate::domain::{Product, ProductRepository};
 use crate::infrastructure::PostgresProductRepository;
 use database::DatabaseConnection;
 use messaging::RabbitMqPublisher;
@@ -32,11 +33,8 @@ pub struct AppState {
 impl AppState {
     pub fn new(config: Arc<ProductAppConfig>, db: DatabaseConnection) -> Self {
         let pool = db.pool().clone();
-        let persistence = ProductPersistence::new(
-            PostgresProductRepository::new(),
-            pool,
-        )
-        .with_unit_of_work(db.unit_of_work());
+        let persistence = ProductPersistence::new(PostgresProductRepository::new(), pool)
+            .with_unit_of_work(db.unit_of_work());
         Self::from_persistence(config, db, String::new(), None, persistence)
     }
 
@@ -50,6 +48,15 @@ impl AppState {
         state
     }
 
+    pub fn new_with_repository(
+        config: Arc<ProductAppConfig>,
+        db: DatabaseConnection,
+        repository: impl ProductRepository + 'static,
+    ) -> Self {
+        let persistence = ProductPersistence::new_without_pool(repository);
+        Self::from_persistence(config, db, String::new(), None, persistence)
+    }
+
     pub fn for_tenant_schema(&self, schema: &str, tenant: &str) -> Result<Self, BusinessError> {
         let unit_of_work = self
             .db
@@ -57,11 +64,8 @@ impl AppState {
             .with_schema(schema.to_owned())
             .map_err(|error| BusinessError::invalid_data(error.to_string()))?;
         let pool = self.db.pool().clone();
-        let persistence = ProductPersistence::new(
-            PostgresProductRepository::new(),
-            pool,
-        )
-        .with_unit_of_work(unit_of_work);
+        let persistence = ProductPersistence::new(PostgresProductRepository::new(), pool)
+            .with_unit_of_work(unit_of_work);
         Ok(Self::from_persistence(
             self.config.clone(),
             self.db.clone(),

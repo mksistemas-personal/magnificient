@@ -22,11 +22,15 @@ impl ValidateInitialContext for Context<Initial, InitialContextData> {
 }
 #[async_trait]
 pub trait FindSuppliersContext {
-    async fn find(self, persistence: &SupplierPersistence) -> Result<Page<Supplier>, BusinessError>;
+    async fn find(self, persistence: &SupplierPersistence)
+    -> Result<Page<Supplier>, BusinessError>;
 }
 #[async_trait]
 impl FindSuppliersContext for Context<Validated, ValidatedContextData> {
-    async fn find(self, persistence: &SupplierPersistence) -> Result<Page<Supplier>, BusinessError> {
+    async fn find(
+        self,
+        persistence: &SupplierPersistence,
+    ) -> Result<Page<Supplier>, BusinessError> {
         persistence
             .find_page(
                 self.data.request.name,

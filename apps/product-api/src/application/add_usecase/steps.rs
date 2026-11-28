@@ -1,7 +1,9 @@
 use crate::application::ProductBusinessErrors;
 use crate::application::ProductPersistence;
-use crate::application::add_usecase::data::{BuiltContextData, InitialContextData, ValidatedContextData};
-use crate::application::add_usecase::states::{Built, ProductValidated, Initial};
+use crate::application::add_usecase::data::{
+    BuiltContextData, InitialContextData, ValidatedContextData,
+};
+use crate::application::add_usecase::states::{Built, Initial, ProductValidated};
 use crate::domain::{Product, ProductId};
 use async_trait::async_trait;
 use shared::entities::{AuditFields, BusinessError, Context};
@@ -38,8 +40,14 @@ impl BuildProductContext for Context<ProductValidated, ValidatedContextData> {
             ProductId::new(create_tsid()),
             request.organization_id,
             request.name.trim(),
-            request.description.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty()),
-            request.sku.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty()),
+            request
+                .description
+                .map(|v| v.trim().to_owned())
+                .filter(|v| !v.is_empty()),
+            request
+                .sku
+                .map(|v| v.trim().to_owned())
+                .filter(|v| !v.is_empty()),
             request.price,
         )
         .with_audit(AuditFields::created(request.created_by.trim()));

@@ -1,0 +1,10 @@
+[package]
+name = "integration-test-support"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+axum = "0.8"
+messaging = { path = "../messaging" }
+serde = "1.0.229"
+serde_json = "1.0"

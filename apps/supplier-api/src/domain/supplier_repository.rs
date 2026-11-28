@@ -7,10 +7,17 @@ use tsid::TSID;
 
 #[async_trait]
 pub trait SupplierRepository: Send + Sync {
-    async fn save(&self, conn: &mut PgConnection, supplier: &Supplier)
-    -> Result<Supplier, BusinessError>;
+    async fn save(
+        &self,
+        conn: &mut PgConnection,
+        supplier: &Supplier,
+    ) -> Result<Supplier, BusinessError>;
 
-    async fn find_by_id(&self, conn: &mut PgConnection, id: TSID) -> Result<Supplier, BusinessError>;
+    async fn find_by_id(
+        &self,
+        conn: &mut PgConnection,
+        id: TSID,
+    ) -> Result<Supplier, BusinessError>;
 
     async fn delete(
         &self,

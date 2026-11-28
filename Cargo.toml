@@ -13,6 +13,7 @@ members = [
     "crates/supplier-contracts",
     "crates/product-contracts",
     "crates/common-contracts",
+    "crates/integration-test-support",
 ]
 
 [workspace.package]

@@ -1,3 +1,3 @@
 pub mod events;
 
-pub use events::{ProductEvent, ProductEventType, EVENT_NAME, EVENT_VERSION};
+pub use events::{EVENT_NAME, EVENT_VERSION, ProductEvent, ProductEventType};

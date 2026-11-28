@@ -3,7 +3,9 @@ use crate::application::SupplierPersistence;
 use crate::application::add_usecase::data::{
     AddressValidatedContextData, BuiltContextData, InitialContextData, ValidatedContextData,
 };
-use crate::application::add_usecase::states::{AddressValidated, Built, SupplierValidated, Initial};
+use crate::application::add_usecase::states::{
+    AddressValidated, Built, Initial, SupplierValidated,
+};
 use crate::domain::{Supplier, SupplierId};
 use async_trait::async_trait;
 use shared::entities::{AuditFields, BusinessError, Context};

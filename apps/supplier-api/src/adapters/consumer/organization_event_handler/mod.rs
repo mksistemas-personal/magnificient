@@ -22,7 +22,9 @@ impl OrganizationEventHandler {
         event: OrganizationEvent,
         metadata: MessageMetadata,
     ) -> Result<(), MessageHandlerError> {
-        use steps::{DeleteOrganizationSuppliers, ParseOrganizationId, ResolveTenant, ValidateEvent};
+        use steps::{
+            DeleteOrganizationSuppliers, ParseOrganizationId, ResolveTenant, ValidateEvent,
+        };
 
         Context::<Initial, _>::new(data::InitialContextData { event, metadata })
             .validate_event()?

@@ -18,7 +18,8 @@ impl FindProductsService {
         &self,
         request: FindProductsRequest,
     ) -> Result<Page<Product>, BusinessError> {
-        <Self as AsyncGetAllUseCase<FindProductsRequest, Page<Product>>>::execute(self, request).await
+        <Self as AsyncGetAllUseCase<FindProductsRequest, Page<Product>>>::execute(self, request)
+            .await
     }
 }
 #[async_trait]

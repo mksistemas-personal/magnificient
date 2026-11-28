@@ -5,7 +5,8 @@ use database::{
     DatabaseConnection, DatabaseConnectionConfig, combine_migrators, migrator_with_table,
     provision_tenant_schema,
 };
-use messaging::{MessageHandler, MessageMetadata};
+use integration_test_support::messaging::message_metadata;
+use messaging::MessageHandler;
 use organization_contracts::v1::OrganizationEvent;
 use sqlx::PgPool;
 use std::error::Error;
@@ -165,13 +166,13 @@ async fn delete_organization_event_only_deletes_clients_in_its_tenant_and_organi
         handler
             .handle(
                 OrganizationEvent::delete(organization_id_string),
-                MessageMetadata {
-                    event_type: "OrganizationEvent".to_owned(),
-                    version: 100,
-                    message_id: Some("organization-delete-it".to_owned()),
-                    source: Some("organization-api".to_owned()),
-                    tenant: Some(fixture.slug.clone()),
-                },
+                message_metadata(
+                    "OrganizationEvent",
+                    100,
+                    Some("organization-delete-it"),
+                    Some("organization-api"),
+                    Some(&fixture.slug),
+                ),
             )
             .await
     } else {

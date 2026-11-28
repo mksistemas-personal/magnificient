@@ -5,7 +5,7 @@ use crate::application::update_usecase::data::{
     ValidatedContextData,
 };
 use crate::application::update_usecase::states::{
-    AddressValidated, Changed, SupplierValidated, Initial, Loaded,
+    AddressValidated, Changed, Initial, Loaded, SupplierValidated,
 };
 use crate::domain::Supplier;
 use async_trait::async_trait;

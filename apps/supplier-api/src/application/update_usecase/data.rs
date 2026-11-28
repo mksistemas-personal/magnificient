@@ -1,4 +1,4 @@
-use crate::domain::{Supplier, SupplierId, OrganizationId};
+use crate::domain::{OrganizationId, Supplier, SupplierId};
 use shared::entities::Address;
 
 #[derive(Debug, Clone)]

@@ -30,9 +30,7 @@ impl ValidateEvent for Context<Initial, InitialContextData> {
         let tenant = self.data.metadata.require_tenant()?.to_owned();
 
         if self.data.event.id.trim().is_empty() {
-            return Err(MessageHandlerError::permanent(
-                "ProductEvent is missing id",
-            ));
+            return Err(MessageHandlerError::permanent("ProductEvent is missing id"));
         }
 
         let organization_id = self
@@ -70,9 +68,7 @@ impl ValidateDeleteEvent for Context<Initial, InitialContextData> {
         let tenant = self.data.metadata.require_tenant()?.to_owned();
 
         if self.data.event.id.trim().is_empty() {
-            return Err(MessageHandlerError::permanent(
-                "ProductEvent is missing id",
-            ));
+            return Err(MessageHandlerError::permanent("ProductEvent is missing id"));
         }
 
         Ok(Context::new(EventValidatedContextData {
@@ -175,9 +171,7 @@ impl RemoveProductFromOrganization for Context<ProductIdParsed, ProductIdParsedC
         self.data
             .tenant_state
             .unlink_product_organization
-            .execute(UnlinkProductOrganizationRequest::new(
-                self.data.product_id,
-            ))
+            .execute(UnlinkProductOrganizationRequest::new(self.data.product_id))
             .await?;
         Ok(())
     }

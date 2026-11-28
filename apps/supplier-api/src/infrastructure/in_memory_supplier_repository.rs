@@ -83,7 +83,11 @@ impl SupplierRepository for InMemorySupplierRepository {
             })
             .cloned()
             .collect();
-        suppliers.sort_by(|left, right| left.name().cmp(right.name()).then(left.id().cmp(&right.id())));
+        suppliers.sort_by(|left, right| {
+            left.name()
+                .cmp(right.name())
+                .then(left.id().cmp(&right.id()))
+        });
 
         let total = suppliers.len() as u64;
         let start = page_request.offset() as usize;

@@ -3,9 +3,7 @@ use crate::application::ProductPersistence;
 use crate::application::update_usecase::data::{
     ChangedContextData, InitialContextData, LoadedContextData, ValidatedContextData,
 };
-use crate::application::update_usecase::states::{
-    Changed, ProductValidated, Initial, Loaded,
-};
+use crate::application::update_usecase::states::{Changed, Initial, Loaded, ProductValidated};
 use crate::domain::Product;
 use async_trait::async_trait;
 use shared::entities::{BusinessError, Context};
@@ -65,8 +63,14 @@ impl ChangeProductContext for Context<Loaded, LoadedContextData> {
         self.data.product.update(
             request.organization_id,
             request.name.trim(),
-            request.description.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty()),
-            request.sku.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty()),
+            request
+                .description
+                .map(|v| v.trim().to_owned())
+                .filter(|v| !v.is_empty()),
+            request
+                .sku
+                .map(|v| v.trim().to_owned())
+                .filter(|v| !v.is_empty()),
             request.price,
             request.updated_by.trim(),
         );

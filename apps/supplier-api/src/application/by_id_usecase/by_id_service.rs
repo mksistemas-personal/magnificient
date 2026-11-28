@@ -13,8 +13,12 @@ impl GetSupplierByIdService {
     pub fn new(persistence: SupplierPersistence) -> Self {
         Self { persistence }
     }
-    pub async fn execute(&self, request: GetSupplierByIdRequest) -> Result<Supplier, BusinessError> {
-        <Self as AsyncGetByIdUseCase<GetSupplierByIdRequest, Supplier>>::execute(self, request).await
+    pub async fn execute(
+        &self,
+        request: GetSupplierByIdRequest,
+    ) -> Result<Supplier, BusinessError> {
+        <Self as AsyncGetByIdUseCase<GetSupplierByIdRequest, Supplier>>::execute(self, request)
+            .await
     }
 }
 #[async_trait]

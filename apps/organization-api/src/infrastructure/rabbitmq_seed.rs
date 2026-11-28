@@ -62,9 +62,7 @@ impl<'a> RabbitmqSeed<'a> {
         );
         arguments
     }
-    async fn bind_client_with_organization(
-        channel: Arc<Channel>,
-    ) -> Result<(), Box<dyn Error>> {
+    async fn bind_client_with_organization(channel: Arc<Channel>) -> Result<(), Box<dyn Error>> {
         let binding_arguments = Self::client_event_binding_arguments();
         channel
             .exchange_bind(
@@ -100,9 +98,7 @@ impl<'a> RabbitmqSeed<'a> {
         arguments
     }
 
-    async fn bind_supplier_with_organization(
-        channel: Arc<Channel>,
-    ) -> Result<(), Box<dyn Error>> {
+    async fn bind_supplier_with_organization(channel: Arc<Channel>) -> Result<(), Box<dyn Error>> {
         let binding_arguments = Self::supplier_event_binding_arguments();
         channel
             .exchange_bind(
@@ -138,9 +134,7 @@ impl<'a> RabbitmqSeed<'a> {
         arguments
     }
 
-    async fn bind_product_with_organization(
-        channel: Arc<Channel>,
-    ) -> Result<(), Box<dyn Error>> {
+    async fn bind_product_with_organization(channel: Arc<Channel>) -> Result<(), Box<dyn Error>> {
         let binding_arguments = Self::product_event_binding_arguments();
         channel
             .exchange_bind(

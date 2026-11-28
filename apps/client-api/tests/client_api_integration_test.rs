@@ -1,5 +1,5 @@
-use axum::body::{Body, to_bytes};
-use axum::http::{Request, StatusCode, header};
+use axum::body::Body;
+use axum::http::{Method, Request, StatusCode, header};
 use cliente_api::adapters::api::{
     AppState, ClientResponseDto, CreateClientDto, UpdateClientDto, create_router,
 };
@@ -10,6 +10,7 @@ use cliente_api::config::{ClientAppConfig, LoggingConfig, ServerConfig};
 use cliente_api::domain::ClientId;
 use cliente_api::infrastructure::InMemoryClientRepository;
 use database::DatabaseConnectionConfig;
+use integration_test_support::http::{empty_request, response_json};
 use messaging::RabbitMqConfig;
 use serde_json::{Value, json};
 use shared::entities::{Address, InMemoryAddressRepository};
@@ -154,19 +155,12 @@ async fn test_health_check() {
     let app = setup_test_app();
 
     let response = app
-        .oneshot(
-            Request::builder()
-                .method("GET")
-                .uri("/health")
-                .body(Body::empty())
-                .unwrap(),
-        )
+        .oneshot(empty_request(Method::GET, "/health"))
         .await
         .unwrap();
 
-    assert_eq!(response.status(), StatusCode::OK);
-    let body = to_bytes(response.into_body(), 1024 * 64).await.unwrap();
-    let json_body: Value = serde_json::from_slice(&body).unwrap();
+    let (status, json_body) = response_json(response).await;
+    assert_eq!(status, StatusCode::OK);
     assert_eq!(json_body["status"], "UP");
     assert_eq!(json_body["service"], "client-api");
 }
@@ -176,19 +170,12 @@ async fn test_health_check_v1() {
     let app = setup_test_app();
 
     let response = app
-        .oneshot(
-            Request::builder()
-                .method("GET")
-                .uri("/api/v1/health")
-                .body(Body::empty())
-                .unwrap(),
-        )
+        .oneshot(empty_request(Method::GET, "/api/v1/health"))
         .await
         .unwrap();
 
-    assert_eq!(response.status(), StatusCode::OK);
-    let body = to_bytes(response.into_body(), 1024 * 64).await.unwrap();
-    let json_body: Value = serde_json::from_slice(&body).unwrap();
+    let (status, json_body) = response_json(response).await;
+    assert_eq!(status, StatusCode::OK);
     assert_eq!(json_body["status"], "UP");
 }
 

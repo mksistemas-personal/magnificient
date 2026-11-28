@@ -2,9 +2,9 @@ use crate::application::{
     AddOrganizationRequest, AddOrganizationService, DeleteOrganizationRequest,
     DeleteOrganizationService, FindAllOrganizationsRequest, FindAllOrganizationsService,
     FindOrganizationByIdRequest, FromPersistence, GetOrganizationByIdService,
-    LinkClientOrganizationService, LinkProductOrganizationService, LinkSupplierOrganizationService, OrganizationPersistence,
-    UnlinkClientOrganizationService, UnlinkProductOrganizationService, UnlinkSupplierOrganizationService,
-    UpdateOrganizationRequest, UpdateOrganizationService,
+    LinkClientOrganizationService, LinkProductOrganizationService, LinkSupplierOrganizationService,
+    OrganizationPersistence, UnlinkClientOrganizationService, UnlinkProductOrganizationService,
+    UnlinkSupplierOrganizationService, UpdateOrganizationRequest, UpdateOrganizationService,
 };
 use crate::config::organization_config::OrganizationAppConfig;
 use crate::domain::organization::Organization;
@@ -48,11 +48,7 @@ pub struct AppState {
 impl AppState {
     /// Creates request-scoped repositories and a UnitOfWork pinned to a tenant schema.
     /// Schema names must come from a trusted tenant registry, not directly from user input.
-    pub fn for_tenant_schema(
-        &self,
-        schema: &str,
-        tenant: &str,
-    ) -> Result<Self, BusinessError> {
+    pub fn for_tenant_schema(&self, schema: &str, tenant: &str) -> Result<Self, BusinessError> {
         let uow = self
             .db
             .unit_of_work()
@@ -158,9 +154,9 @@ impl AppState {
             unlink_client_organization: Arc::new(
                 UnlinkClientOrganizationService::with_persistence(persistence.clone()),
             ),
-            link_product_organization: Arc::new(
-                LinkProductOrganizationService::with_persistence(persistence.clone()),
-            ),
+            link_product_organization: Arc::new(LinkProductOrganizationService::with_persistence(
+                persistence.clone(),
+            )),
             unlink_product_organization: Arc::new(
                 UnlinkProductOrganizationService::with_persistence(persistence.clone()),
             ),

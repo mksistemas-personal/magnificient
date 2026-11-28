@@ -37,10 +37,7 @@ impl UnlinkClientOrganizationService {
 impl AsyncDeleteEntityUseCase<UnlinkClientOrganizationRequest, ()>
     for UnlinkClientOrganizationService
 {
-    async fn execute(
-        &self,
-        request: UnlinkClientOrganizationRequest,
-    ) -> Result<(), BusinessError> {
+    async fn execute(&self, request: UnlinkClientOrganizationRequest) -> Result<(), BusinessError> {
         Context::<Initial, _>::new(InitialContextData { request })
             .validate()?
             .unlink(&self.persistence)

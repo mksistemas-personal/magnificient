@@ -1,21 +1,21 @@
-use crate::adapters::api::supplier_dto::{
-    SupplierResponseDto, CreateSupplierDto, DeleteSupplierParams, FindSuppliersParams, UpdateSupplierDto,
-    map_api_error, parse_id,
-};
 use crate::adapters::api::state::AppState;
+use crate::adapters::api::supplier_dto::{
+    CreateSupplierDto, DeleteSupplierParams, FindSuppliersParams, SupplierResponseDto,
+    UpdateSupplierDto, map_api_error, parse_id,
+};
 use crate::application::{
     CreateSupplierRequest, DeleteSupplierRequest, FindSuppliersRequest, GetSupplierByIdRequest,
 };
-use crate::constants::{SUPPLIER_OUTPUT_EXCHANGE, EVENT_SOURCE, ROUTING_KEY};
+use crate::constants::{EVENT_SOURCE, ROUTING_KEY, SUPPLIER_OUTPUT_EXCHANGE};
 use crate::domain::SupplierId;
 use crate::infrastructure::tenant_state;
 use axum::extract::{Path, Query, State};
 use axum::{Json, http::StatusCode, response::IntoResponse};
-use supplier_contracts::v1::{SupplierAddress, SupplierEvent, EVENT_NAME, EVENT_VERSION};
 use messaging::{MessageHeaders, MessagePublisher};
 use shared::entities::Address;
 use shared::errors::api_error::ApiError;
 use shared::types::PageRequest;
+use supplier_contracts::v1::{EVENT_NAME, EVENT_VERSION, SupplierAddress, SupplierEvent};
 use tsid::TSID;
 
 pub async fn create_supplier(
@@ -32,7 +32,10 @@ pub async fn create_supplier(
         .map_err(map_api_error)?;
     let event = supplier_added_event(&supplier);
     publish_message(state, &event).await?;
-    Ok((StatusCode::CREATED, Json(SupplierResponseDto::from(supplier))))
+    Ok((
+        StatusCode::CREATED,
+        Json(SupplierResponseDto::from(supplier)),
+    ))
 }
 
 pub async fn update_supplier(

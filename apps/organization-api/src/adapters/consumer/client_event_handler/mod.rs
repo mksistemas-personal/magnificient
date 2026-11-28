@@ -23,7 +23,9 @@ impl ClientEventHandler {
         event: ClientEvent,
         metadata: MessageMetadata,
     ) -> Result<(), MessageHandlerError> {
-        use steps::{AddClientToOrganization, ParseClientAndOrganizationId, ResolveTenant, ValidateEvent};
+        use steps::{
+            AddClientToOrganization, ParseClientAndOrganizationId, ResolveTenant, ValidateEvent,
+        };
 
         Context::<Initial, _>::new(data::InitialContextData { event, metadata })
             .validate_event()?
@@ -80,7 +82,9 @@ mod tests {
     use crate::config::organization_config::{
         DatabaseConfig, LoggingConfig, OrganizationAppConfig, ServerConfig,
     };
-    use crate::domain::{ClientId, Organization, OrganizationEntityType, OrganizationId, OrganizationLink};
+    use crate::domain::{
+        ClientId, Organization, OrganizationEntityType, OrganizationId, OrganizationLink,
+    };
     use crate::infrastructure::in_memory_organization_repository::InMemoryOrganizationRepository;
     use messaging::RabbitMqConfig;
     use shared::entities::{AuditFields, Document, DocumentType, TSID};

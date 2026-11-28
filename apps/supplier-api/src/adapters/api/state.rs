@@ -1,16 +1,17 @@
 use crate::application::{
-    SupplierPersistence, CreateSupplierRequest, CreateSupplierService, DeleteSupplierRequest,
-    DeleteSupplierService, DeleteOrganizationSuppliersService, FindSuppliersRequest, FindSuppliersService,
-    GetSupplierByIdRequest, GetSupplierByIdService, UpdateSupplierRequest, UpdateSupplierService,
+    CreateSupplierRequest, CreateSupplierService, DeleteOrganizationSuppliersService,
+    DeleteSupplierRequest, DeleteSupplierService, FindSuppliersRequest, FindSuppliersService,
+    GetSupplierByIdRequest, GetSupplierByIdService, SupplierPersistence, UpdateSupplierRequest,
+    UpdateSupplierService,
 };
 use crate::config::SupplierAppConfig;
-use crate::domain::Supplier;
+use crate::domain::{Supplier, SupplierRepository};
 use crate::infrastructure::PostgresSupplierRepository;
 use database::DatabaseConnection;
 use messaging::RabbitMqPublisher;
 use shared::entities::{
-    AsyncAddEntityUseCase, AsyncDeleteEntityUseCase, AsyncGetAllUseCase, AsyncGetByIdUseCase,
-    AsyncUpdateEntityUseCase, BusinessError, PostgresAddressRepository,
+    AddressRepository, AsyncAddEntityUseCase, AsyncDeleteEntityUseCase, AsyncGetAllUseCase,
+    AsyncGetByIdUseCase, AsyncUpdateEntityUseCase, BusinessError, PostgresAddressRepository,
 };
 use shared::types::Page;
 use std::sync::Arc;
@@ -38,6 +39,16 @@ impl AppState {
             pool,
         )
         .with_unit_of_work(db.unit_of_work());
+        Self::from_persistence(config, db, String::new(), None, persistence)
+    }
+
+    pub fn new_with_repositories(
+        config: Arc<SupplierAppConfig>,
+        db: DatabaseConnection,
+        repository: impl SupplierRepository + 'static,
+        address_repository: impl AddressRepository + 'static,
+    ) -> Self {
+        let persistence = SupplierPersistence::new_without_pool(repository, address_repository);
         Self::from_persistence(config, db, String::new(), None, persistence)
     }
 

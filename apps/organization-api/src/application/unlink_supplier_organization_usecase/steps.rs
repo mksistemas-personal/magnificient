@@ -33,7 +33,10 @@ pub trait UnlinkSupplierOrganizationContext {
 impl UnlinkSupplierOrganizationContext for Context<Validated, ValidatedContextData> {
     async fn unlink(self, persistence: &OrganizationPersistence) -> Result<(), BusinessError> {
         persistence
-            .unlink_entity(*self.data.request.supplier_id, OrganizationEntityType::Supplier)
+            .unlink_entity(
+                *self.data.request.supplier_id,
+                OrganizationEntityType::Supplier,
+            )
             .await
     }
 }

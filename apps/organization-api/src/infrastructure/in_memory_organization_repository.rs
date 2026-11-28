@@ -39,7 +39,10 @@ impl InMemoryOrganizationRepository {
     }
 
     pub fn insert_for_test(&self, organization: Organization) {
-        self.items.write().unwrap().insert(organization.id(), organization);
+        self.items
+            .write()
+            .unwrap()
+            .insert(organization.id(), organization);
     }
 
     pub fn insert_link_for_test(&self, link: OrganizationLink) {
@@ -442,7 +445,10 @@ mod tests {
 
         let res = with_dummy_conn!(|conn| repo.link_entity(conn, &duplicate)).await;
         assert!(res.is_err());
-        assert_eq!(res.unwrap_err(), OrganizationBusinessErrors::already_exists());
+        assert_eq!(
+            res.unwrap_err(),
+            OrganizationBusinessErrors::already_exists()
+        );
     }
 
     #[tokio::test]

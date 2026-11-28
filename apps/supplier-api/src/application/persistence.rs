@@ -50,9 +50,9 @@ impl SupplierPersistence {
                 Box::pin(async move {
                     let mut supplier = supplier;
                     if let Some(address) = supplier.second_address().cloned() {
-                        supplier.set_second_address(
-                            Some(address_repository.save_in_tx(conn, &address).await?),
-                        );
+                        supplier.set_second_address(Some(
+                            address_repository.save_in_tx(conn, &address).await?,
+                        ));
                     }
                     repository.save(conn, &supplier).await
                 })

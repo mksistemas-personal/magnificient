@@ -30,9 +30,7 @@ impl ValidateEvent for Context<Initial, InitialContextData> {
         let tenant = self.data.metadata.require_tenant()?.to_owned();
 
         if self.data.event.id.trim().is_empty() {
-            return Err(MessageHandlerError::permanent(
-                "ClientEvent is missing id",
-            ));
+            return Err(MessageHandlerError::permanent("ClientEvent is missing id"));
         }
 
         let organization_id = self
@@ -70,9 +68,7 @@ impl ValidateDeleteEvent for Context<Initial, InitialContextData> {
         let tenant = self.data.metadata.require_tenant()?.to_owned();
 
         if self.data.event.id.trim().is_empty() {
-            return Err(MessageHandlerError::permanent(
-                "ClientEvent is missing id",
-            ));
+            return Err(MessageHandlerError::permanent("ClientEvent is missing id"));
         }
 
         Ok(Context::new(EventValidatedContextData {
@@ -175,9 +171,7 @@ impl RemoveClientFromOrganization for Context<ClientIdParsed, ClientIdParsedCont
         self.data
             .tenant_state
             .unlink_client_organization
-            .execute(UnlinkClientOrganizationRequest::new(
-                self.data.client_id,
-            ))
+            .execute(UnlinkClientOrganizationRequest::new(self.data.client_id))
             .await?;
         Ok(())
     }

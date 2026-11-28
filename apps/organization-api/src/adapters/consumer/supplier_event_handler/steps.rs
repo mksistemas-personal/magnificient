@@ -116,12 +116,16 @@ impl ParseSupplierAndOrganizationId for Context<TenantResolved, TenantResolvedCo
     fn parse_supplier_and_organization_id(
         self,
     ) -> Result<Context<SupplierIdParsed, SupplierIdParsedContextData>, MessageHandlerError> {
-        let supplier_id = self.data.supplier_id.parse::<SupplierId>().map_err(|error| {
-            MessageHandlerError::permanent(format!(
-                "Invalid supplier id '{}': {error}",
-                self.data.supplier_id
-            ))
-        })?;
+        let supplier_id = self
+            .data
+            .supplier_id
+            .parse::<SupplierId>()
+            .map_err(|error| {
+                MessageHandlerError::permanent(format!(
+                    "Invalid supplier id '{}': {error}",
+                    self.data.supplier_id
+                ))
+            })?;
         let organization_id = match self.data.organization_id {
             Some(ref org_id) => Some(org_id.parse::<OrganizationId>().map_err(|error| {
                 MessageHandlerError::permanent(format!(

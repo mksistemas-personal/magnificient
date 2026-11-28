@@ -1,4 +1,4 @@
-use crate::domain::{Product, OrganizationId};
+use crate::domain::{OrganizationId, Product};
 
 #[derive(Debug, Clone)]
 pub struct CreateProductRequest {

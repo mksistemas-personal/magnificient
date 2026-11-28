@@ -59,7 +59,10 @@ mod tests {
 
     fn make_service_with_org(
         org_id: OrganizationId,
-    ) -> (LinkClientOrganizationService, InMemoryOrganizationRepository) {
+    ) -> (
+        LinkClientOrganizationService,
+        InMemoryOrganizationRepository,
+    ) {
         let repo = InMemoryOrganizationRepository::new();
         let doc = Document::new("00.000.000/0001-91", DocumentType::Cnpj);
         let org = Organization::new(org_id, "Empresa Teste", doc)

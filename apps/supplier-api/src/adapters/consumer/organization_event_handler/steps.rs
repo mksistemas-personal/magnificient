@@ -92,7 +92,9 @@ pub trait DeleteOrganizationSuppliers {
 }
 
 #[async_trait]
-impl DeleteOrganizationSuppliers for Context<OrganizationIdParsed, OrganizationIdParsedContextData> {
+impl DeleteOrganizationSuppliers
+    for Context<OrganizationIdParsed, OrganizationIdParsedContextData>
+{
     async fn delete_organization_suppliers(self) -> Result<(), MessageHandlerError> {
         self.data
             .tenant_state

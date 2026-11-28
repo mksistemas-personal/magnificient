@@ -1,5 +1,5 @@
 use crate::application::{CreateSupplierRequest, UpdateSupplierRequest};
-use crate::domain::{Supplier, SupplierId, OrganizationId};
+use crate::domain::{OrganizationId, Supplier, SupplierId};
 use crate::errors::SupplierBusinessErrors;
 use serde::{Deserialize, Serialize};
 use shared::entities::{Address, AuditFields, BusinessError, default_user};

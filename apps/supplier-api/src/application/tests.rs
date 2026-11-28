@@ -1,9 +1,9 @@
 #[cfg(test)]
 mod tests {
     use crate::application::{
-        SupplierPersistence, CreateSupplierRequest, CreateSupplierService, DeleteSupplierRequest,
-        DeleteSupplierService, FindSuppliersRequest, FindSuppliersService, GetSupplierByIdRequest,
-        GetSupplierByIdService, UpdateSupplierRequest, UpdateSupplierService,
+        CreateSupplierRequest, CreateSupplierService, DeleteSupplierRequest, DeleteSupplierService,
+        FindSuppliersRequest, FindSuppliersService, GetSupplierByIdRequest, GetSupplierByIdService,
+        SupplierPersistence, UpdateSupplierRequest, UpdateSupplierService,
     };
     use crate::domain::OrganizationId;
     use crate::infrastructure::InMemorySupplierRepository;

@@ -1,18 +1,18 @@
 use crate::adapters::api::product_dto::{
-    ProductResponseDto, CreateProductDto, DeleteProductParams, FindProductsParams, UpdateProductDto,
-    map_api_error, parse_id,
+    CreateProductDto, DeleteProductParams, FindProductsParams, ProductResponseDto,
+    UpdateProductDto, map_api_error, parse_id,
 };
 use crate::adapters::api::state::AppState;
 use crate::application::{
     CreateProductRequest, DeleteProductRequest, FindProductsRequest, GetProductByIdRequest,
 };
-use crate::constants::{PRODUCT_OUTPUT_EXCHANGE, ROUTING_KEY, EVENT_SOURCE};
+use crate::constants::{EVENT_SOURCE, PRODUCT_OUTPUT_EXCHANGE, ROUTING_KEY};
 use crate::domain::ProductId;
 use crate::infrastructure::tenant_state;
 use axum::extract::{Path, Query, State};
 use axum::{Json, http::StatusCode, response::IntoResponse};
 use messaging::{MessageHeaders, MessagePublisher};
-use product_contracts::v1::{ProductEvent, EVENT_NAME, EVENT_VERSION};
+use product_contracts::v1::{EVENT_NAME, EVENT_VERSION, ProductEvent};
 use shared::errors::api_error::ApiError;
 use shared::types::PageRequest;
 use tsid::TSID;

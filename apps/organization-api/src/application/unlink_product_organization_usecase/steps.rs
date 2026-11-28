@@ -33,7 +33,10 @@ pub trait UnlinkProductOrganizationContext {
 impl UnlinkProductOrganizationContext for Context<Validated, ValidatedContextData> {
     async fn unlink(self, persistence: &OrganizationPersistence) -> Result<(), BusinessError> {
         persistence
-            .unlink_entity(*self.data.request.product_id, OrganizationEntityType::Product)
+            .unlink_entity(
+                *self.data.request.product_id,
+                OrganizationEntityType::Product,
+            )
             .await
     }
 }

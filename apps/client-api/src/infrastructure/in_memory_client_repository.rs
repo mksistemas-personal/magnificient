@@ -83,7 +83,11 @@ impl ClientRepository for InMemoryClientRepository {
             })
             .cloned()
             .collect();
-        clients.sort_by(|left, right| left.name().cmp(right.name()).then(left.id().cmp(&right.id())));
+        clients.sort_by(|left, right| {
+            left.name()
+                .cmp(right.name())
+                .then(left.id().cmp(&right.id()))
+        });
 
         let total = clients.len() as u64;
         let start = page_request.offset() as usize;

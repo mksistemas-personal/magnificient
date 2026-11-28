@@ -19,7 +19,8 @@ impl CreateSupplierService {
     }
 
     pub async fn execute(&self, request: CreateSupplierRequest) -> Result<Supplier, BusinessError> {
-        <Self as AsyncAddEntityUseCase<CreateSupplierRequest, Supplier>>::execute(self, request).await
+        <Self as AsyncAddEntityUseCase<CreateSupplierRequest, Supplier>>::execute(self, request)
+            .await
     }
 }
 

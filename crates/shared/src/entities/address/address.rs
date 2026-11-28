@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 use tsid::TSID;
 
-use crate::entities::address::validator::{AddressValidator, validator_for_country};
 use crate::entities::AuditFields;
+use crate::entities::address::validator::{AddressValidator, validator_for_country};
 use crate::errors::AddressError;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]

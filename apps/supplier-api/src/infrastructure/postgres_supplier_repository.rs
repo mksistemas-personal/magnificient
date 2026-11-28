@@ -1,4 +1,4 @@
-use crate::domain::{Supplier, SupplierId, SupplierRepository, OrganizationId};
+use crate::domain::{OrganizationId, Supplier, SupplierId, SupplierRepository};
 use crate::errors::SupplierBusinessErrors;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
@@ -177,7 +177,11 @@ impl SupplierRepository for PostgresSupplierRepository {
         Ok(saved)
     }
 
-    async fn find_by_id(&self, conn: &mut PgConnection, id: TSID) -> Result<Supplier, BusinessError> {
+    async fn find_by_id(
+        &self,
+        conn: &mut PgConnection,
+        id: TSID,
+    ) -> Result<Supplier, BusinessError> {
         let id_raw = id.number() as i64;
         let mut query = QueryBuilder::<sqlx::Postgres>::new(SUPPLIER_SELECT);
         let row = query

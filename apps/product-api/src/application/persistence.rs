@@ -1,6 +1,6 @@
 use crate::domain::{Product, ProductRepository};
 use database::{ConnectionExecutor, UnitOfWork};
-use shared::entities::{BusinessError};
+use shared::entities::BusinessError;
 use shared::types::{Page, PageRequest};
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -13,19 +13,14 @@ pub struct ProductPersistence {
 }
 
 impl ProductPersistence {
-    pub fn new(
-        repository: impl ProductRepository + 'static,
-        pool: PgPool,
-    ) -> Self {
+    pub fn new(repository: impl ProductRepository + 'static, pool: PgPool) -> Self {
         Self {
             repository: Arc::new(repository),
             executor: ConnectionExecutor::new(pool),
         }
     }
 
-    pub fn new_without_pool(
-        repository: impl ProductRepository + 'static,
-    ) -> Self {
+    pub fn new_without_pool(repository: impl ProductRepository + 'static) -> Self {
         Self {
             repository: Arc::new(repository),
             executor: ConnectionExecutor::new_without_pool(),
@@ -40,11 +35,7 @@ impl ProductPersistence {
     pub async fn save(&self, product: Product) -> Result<Product, BusinessError> {
         let repository = Arc::clone(&self.repository);
         self.executor
-            .run(move |conn| {
-                Box::pin(async move {
-                    repository.save(conn, &product).await
-                })
-            })
+            .run(move |conn| Box::pin(async move { repository.save(conn, &product).await }))
             .await
     }
 

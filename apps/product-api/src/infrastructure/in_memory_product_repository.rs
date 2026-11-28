@@ -83,7 +83,11 @@ impl ProductRepository for InMemoryProductRepository {
             })
             .cloned()
             .collect();
-        products.sort_by(|left, right| left.name().cmp(right.name()).then(left.id().cmp(&right.id())));
+        products.sort_by(|left, right| {
+            left.name()
+                .cmp(right.name())
+                .then(left.id().cmp(&right.id()))
+        });
 
         let total = products.len() as u64;
         let start = page_request.offset() as usize;

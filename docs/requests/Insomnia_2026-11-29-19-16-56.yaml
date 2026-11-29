@@ -1,0 +1,692 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: Rust-Collection
+meta:
+  id: wrk_8900c70b9b054a0188599977ba5ade7d
+  created: 1776632755314
+  modified: 1776632755314
+  description: ""
+collection:
+  - name: organization
+    meta:
+      id: fld_7defe4f271744a52b848c6823af89f33
+      created: 1791669609334
+      modified: 1791669609334
+      sortKey: -1791669609334
+      description: ""
+    children:
+      - url: http://localhost:8181/health
+        name: health
+        meta:
+          id: req_fda7735813cd45958908adf18b83fe4e
+          created: 1791669618790
+          modified: 1791669736203
+          isPrivate: false
+          description: ""
+          sortKey: -1791669618790
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8181/api/v1/owner-001/organizations
+        name: add_organization
+        meta:
+          id: req_7bb07aed79694417ae018262030ec1ff
+          created: 1791669770074
+          modified: 1795051441630
+          isPrivate: false
+          description: ""
+          sortKey: -1791669770074
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"name": "Organizacao 2000",
+            	"document_value": "17920444000148",
+              "document_type": "CNPJ",
+            	"address": 
+            	{
+              	"street": "Avenida Belisario Ramos",
+              	"number": "333",
+              	"complement": "Apartamento 434, Bloco a",
+              	"neighborhood": "Centro",
+              	"city": "Lages",
+              	"state": "Santa Catarina",
+              	"state_code": "SC",
+              	"postal_code": "88501-100",
+              	"country": "Brazil",
+              	"country_code": "BR",
+              	"reference": "Próximo à Catedral Diocesana"
+            	}
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8181/api/v1/owner-001/organizations/0S5AYVTW6RYXC
+        name: update_organization
+        meta:
+          id: req_9eb9a388e48e4d0499e18d34d9944ff8
+          created: 1792187698428
+          modified: 1794019748678
+          isPrivate: false
+          description: ""
+          sortKey: -1791669694432
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"name": "Organizacao 2002",
+            	"updated_by": "carlinho-xxxx",
+            	"address": 
+            	{
+              	"street": "Rua XV de Setembro",
+              	"number": "3001",
+              	"complement": "Apartamento 1600, Bloco C",
+              	"neighborhood": "Centro",
+              	"city": "Lages",
+              	"state": "Santa Catarina",
+              	"state_code": "SC",
+              	"postal_code": "88501-001",
+              	"country": "Brazil",
+              	"country_code": "BR",
+              	"reference": "Próximo à Catedral Diocesana"
+            	}
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://localhost:8181/api/v1/owner-001/organizations/0S84R4M4QFBK6
+        name: delete_organization
+        meta:
+          id: req_173e64feeab44d92a701d3092e876803
+          created: 1792880722031
+          modified: 1794772602474
+          isPrivate: false
+          description: ""
+          sortKey: -1791669656611
+        method: DELETE
+        parameters:
+          - name: updated_by
+            value: mauricio
+            description: ""
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://localhost:8181/api/v1/owner-001/organizations/0S5AYVTW6RYXC
+        name: getbyid_organization
+        meta:
+          id: req_38c250b695d84221b6b7e235a9bf9f63
+          created: 1792892529614
+          modified: 1794019757333
+          isPrivate: false
+          description: ""
+          sortKey: -1791669637700.5
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://localhost:8181/api/v1/owner-001/organizations
+        name: getall_organization
+        meta:
+          id: req_3196b5f4e0b540abb4ccc748be6e501a
+          created: 1792895505357
+          modified: 1794019769625
+          isPrivate: false
+          description: ""
+          sortKey: -1791669628245.25
+        method: GET
+        parameters:
+          - name: name
+            value: "100"
+            description: ""
+            disabled: true
+          - name: page
+            value: "1"
+            description: ""
+            disabled: false
+          - name: page_size
+            value: "5"
+            description: ""
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: client
+    meta:
+      id: fld_2282b005ef3148328b0db91e3680baab
+      created: 1794180537340
+      modified: 1794180557140
+      sortKey: -1794180537340
+      description: ""
+    children:
+      - url: http://127.0.0.1:8182/api/v1/owner-001/clients
+        name: add_client
+        meta:
+          id: req_2bc3fe8d42b34dd98f3dd001b2906656
+          created: 1794180574534
+          modified: 1794772543739
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579574
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"organization_id": "0S84R4M4QFBK6",
+            	"name": "Cliente 500",
+            	"nickname": "Revendedora da Termino",
+            	"second_address": 
+            	{
+              	"street": "Rua Sao Pedro",
+              	"number": "300",
+              	"complement": "200 mts apos Borracharia Tomate",
+              	"neighborhood": "Centro",
+              	"city": "Blumenau",
+              	"state": "Santa Catarina",
+              	"state_code": "SC",
+              	"postal_code": "88501-100",
+              	"country": "Brazil",
+              	"country_code": "BR",
+              	"reference": "Próximo à Catedral Diocesana"
+            	}
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8182/api/v1/owner-001/clients/0S69BN8Z81XZF
+        name: update_client
+        meta:
+          id: req_447be9d3cabe4b308e5cd318bc79a9ec
+          created: 1794272496897
+          modified: 1794274489188
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579674
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"organization_id": "0S5Y5S6RNAM70",
+            	"name": "Cliente 23400",
+            	"nickname": "Revendedora da Silva e RAposa",
+            	"second_address": 
+            	{
+              	"street": "Avenida Belisario Ramos",
+              	"number": "2000",
+              	"complement": "300 mts apos Borracharia Tomate",
+              	"neighborhood": "Centro",
+              	"city": "Lages",
+              	"state": "Santa Catarina",
+              	"state_code": "SC",
+              	"postal_code": "88501-100",
+              	"country": "Brazil",
+              	"country_code": "BR",
+              	"reference": "Próximo à Catedral Diocesana de Lages"
+            	}
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://localhost:8182/api/v1/owner-001/clients/0S5YBNFTZZS4K
+        name: getbyid_client
+        meta:
+          id: req_3010dfda17a545ce81b16e5584653396
+          created: 1794272879931
+          modified: 1794272909625
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579474
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://localhost:8182/api/v1/owner-001/clients
+        name: getall_clients
+        meta:
+          id: req_6adc63757bc74b64be04881b47bacc98
+          created: 1794272939342
+          modified: 1794272953922
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579374
+        method: GET
+        parameters:
+          - name: name
+            value: "100"
+            description: ""
+            disabled: true
+          - name: page
+            value: "1"
+            description: ""
+            disabled: false
+          - name: page_size
+            value: "5"
+            description: ""
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://localhost:8182/api/v1/owner-001/clients/0S69BN8Z81XZF
+        name: delete_client
+        meta:
+          id: req_9f845566768f4ea2908b955dbec6d7b6
+          created: 1794273018529
+          modified: 1794274493456
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579274
+        method: DELETE
+        parameters:
+          - name: updated_by
+            value: mauricio
+            description: ""
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: supplier
+    meta:
+      id: fld_04119aa10ec34cbaa5ac27e680c7cda0
+      created: 1795049732503
+      modified: 1795049732503
+      sortKey: -1792925073337
+      description: ""
+    children:
+      - url: http://127.0.0.1:8182/api/v1/owner-001/clients/0S69BN8Z81XZF
+        name: update_client
+        meta:
+          id: req_05750b2ed7314a2da7d653a96351edab
+          created: 1795049732503
+          modified: 1795049732503
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579674
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"organization_id": "0S5Y5S6RNAM70",
+            	"name": "Cliente 23400",
+            	"nickname": "Revendedora da Silva e RAposa",
+            	"second_address": 
+            	{
+              	"street": "Avenida Belisario Ramos",
+              	"number": "2000",
+              	"complement": "300 mts apos Borracharia Tomate",
+              	"neighborhood": "Centro",
+              	"city": "Lages",
+              	"state": "Santa Catarina",
+              	"state_code": "SC",
+              	"postal_code": "88501-100",
+              	"country": "Brazil",
+              	"country_code": "BR",
+              	"reference": "Próximo à Catedral Diocesana de Lages"
+            	}
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8183/api/v1/owner-001/suppliers
+        name: add_supplier
+        meta:
+          id: req_5cfcd0444e4c4fce9ae4aff5c54b2733
+          created: 1795049732503
+          modified: 1795087251288
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579574
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"organization_id": "0S9A8NFKY68MA",
+            	"name": "Fornecedor 002",
+            	"nickname": "Revendedora da Termino",
+            	"second_address": 
+            	{
+              	"street": "Rua Sao Pedross",
+              	"number": "3003",
+              	"complement": "200 mts apos Borracharia Tomate",
+              	"neighborhood": "Centro",
+              	"city": "Blumenau",
+              	"state": "Santa Catarina",
+              	"state_code": "SC",
+              	"postal_code": "88501-100",
+              	"country": "Brazil",
+              	"country_code": "BR",
+              	"reference": "Próximo à Catedral Diocesana"
+            	}
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://localhost:8182/api/v1/owner-001/clients/0S69BN8Z81XZF
+        name: delete_client
+        meta:
+          id: req_7eeedaeb3a6f49c69226a83036ba2678
+          created: 1795049732503
+          modified: 1795049732503
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579274
+        method: DELETE
+        parameters:
+          - name: updated_by
+            value: mauricio
+            description: ""
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://localhost:8182/api/v1/owner-001/clients/0S5YBNFTZZS4K
+        name: getbyid_client
+        meta:
+          id: req_87bedb5f69094e18b06f377568bc2b87
+          created: 1795049732503
+          modified: 1795049732503
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579474
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://localhost:8182/api/v1/owner-001/clients
+        name: getall_clients
+        meta:
+          id: req_9f8681cdcb634b768ba8009cf3687258
+          created: 1795049732503
+          modified: 1795049732503
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579374
+        method: GET
+        parameters:
+          - name: name
+            value: "100"
+            description: ""
+            disabled: true
+          - name: page
+            value: "1"
+            description: ""
+            disabled: false
+          - name: page_size
+            value: "5"
+            description: ""
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: product
+    meta:
+      id: fld_cd2dd80cf0ce45c3901dab6867109907
+      created: 1795297686901
+      modified: 1795297686901
+      sortKey: -1792297341335.5
+      description: ""
+    children:
+      - url: http://localhost:8182/api/v1/owner-001/clients
+        name: getall_clients
+        meta:
+          id: req_052f0f47aa3a49449b0936f21266f671
+          created: 1795297686901
+          modified: 1795297686901
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579374
+        method: GET
+        parameters:
+          - name: name
+            value: "100"
+            description: ""
+            disabled: true
+          - name: page
+            value: "1"
+            description: ""
+            disabled: false
+          - name: page_size
+            value: "5"
+            description: ""
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://localhost:8182/api/v1/owner-001/clients/0S69BN8Z81XZF
+        name: delete_client
+        meta:
+          id: req_4c2e110a1f9c49839137e8b84a28cb07
+          created: 1795297686901
+          modified: 1795297686901
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579274
+        method: DELETE
+        parameters:
+          - name: updated_by
+            value: mauricio
+            description: ""
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8182/api/v1/owner-001/clients/0S69BN8Z81XZF
+        name: update_client
+        meta:
+          id: req_4fee69f2db5d44e79f738004c4abaaa0
+          created: 1795297686901
+          modified: 1795297686901
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579674
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"organization_id": "0S5Y5S6RNAM70",
+            	"name": "Cliente 23400",
+            	"nickname": "Revendedora da Silva e RAposa",
+            	"second_address": 
+            	{
+              	"street": "Avenida Belisario Ramos",
+              	"number": "2000",
+              	"complement": "300 mts apos Borracharia Tomate",
+              	"neighborhood": "Centro",
+              	"city": "Lages",
+              	"state": "Santa Catarina",
+              	"state_code": "SC",
+              	"postal_code": "88501-100",
+              	"country": "Brazil",
+              	"country_code": "BR",
+              	"reference": "Próximo à Catedral Diocesana de Lages"
+            	}
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://localhost:8182/api/v1/owner-001/clients/0S5YBNFTZZS4K
+        name: getbyid_client
+        meta:
+          id: req_c6006a065c4d44b88e980facc311ad38
+          created: 1795297686901
+          modified: 1795297686901
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579474
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: http://127.0.0.1:8184/api/v1/owner-001/products
+        name: add_product
+        meta:
+          id: req_fca463d782e64a3f88a650cd9a9a1773
+          created: 1795297686901
+          modified: 1795298282104
+          isPrivate: false
+          description: ""
+          sortKey: -1794180579574
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"organization_id": "0S9A8NFKY68MA",
+              "name": "Teclado mecânico bimetal",
+              "description": "Teclado mecânico bimetal com iluminação RGB",
+              "sku": "TEC-MEC-002",
+              "price": 399.89,
+              "created_by": "user_123456"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_ebe791fdf0c3f362ed3eb757e91a8333e80bff49
+    created: 1776632755318
+    modified: 1776632755318
+environments:
+  name: Base Environment
+  meta:
+    id: env_ebe791fdf0c3f362ed3eb757e91a8333e80bff49
+    created: 1776632755316
+    modified: 1776632755316
+    isPrivate: false

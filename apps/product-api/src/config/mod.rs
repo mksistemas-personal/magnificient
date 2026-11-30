@@ -2,6 +2,7 @@ use config::{Config, ConfigError};
 use database::DatabaseConnectionConfig;
 use messaging::RabbitMqConfig;
 use serde::Deserialize;
+pub use shared::config::{LoggingConfig, ServerConfig};
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ProductAppConfig {
@@ -9,17 +10,6 @@ pub struct ProductAppConfig {
     pub database: DatabaseConnectionConfig,
     pub rabbitmq: RabbitMqConfig,
     pub logging: LoggingConfig,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct ServerConfig {
-    pub host: String,
-    pub port: u16,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct LoggingConfig {
-    pub level: String,
 }
 
 impl ProductAppConfig {

@@ -2,6 +2,7 @@ use config::{Config, ConfigError};
 use database::DatabaseConnectionConfig;
 use messaging::RabbitMqConfig;
 use serde::Deserialize;
+pub use shared::config::{LoggingConfig, ServerConfig};
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct OrganizationAppConfig {
@@ -9,12 +10,6 @@ pub struct OrganizationAppConfig {
     pub database: DatabaseConfig,
     pub rabbitmq: RabbitMqConfig,
     pub logging: LoggingConfig,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-pub struct ServerConfig {
-    pub host: String,
-    pub port: u16,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -65,11 +60,6 @@ impl From<DatabaseConfig> for DatabaseConnectionConfig {
     fn from(config: DatabaseConfig) -> Self {
         config.to_connection_config()
     }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-pub struct LoggingConfig {
-    pub level: String,
 }
 
 impl OrganizationAppConfig {

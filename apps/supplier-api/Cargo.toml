@@ -7,8 +7,8 @@ edition.workspace = true
 shared = { path = "../../crates/shared" }
 database = { path = "../../crates/database" }
 messaging = { path = "../../crates/messaging" }
-supplier-contracts = { path = "../../crates/supplier-contracts" }
-organization-contracts = { path = "../../crates/organization-contracts" }
+supplier-contracts = { path = "../../crates/contracts/supplier-contracts" }
+organization-contracts = { path = "../../crates/contracts/organization-contracts" }
 rabbit_warren = { version = "0.2.0" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0"

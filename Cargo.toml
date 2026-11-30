@@ -8,11 +8,11 @@ members = [
     "crates/shared",
     "crates/database",
     "crates/messaging",
-    "crates/organization-contracts",
-    "crates/client-contracts",
-    "crates/supplier-contracts",
-    "crates/product-contracts",
-    "crates/common-contracts",
+    "crates/contracts/organization-contracts",
+    "crates/contracts/client-contracts",
+    "crates/contracts/supplier-contracts",
+    "crates/contracts/product-contracts",
+    "crates/contracts/common-contracts",
     "crates/integration-test-support",
 ]
 

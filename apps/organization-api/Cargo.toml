@@ -7,10 +7,10 @@ edition.workspace = true
 shared = { path = "../../crates/shared" }
 database = { path = "../../crates/database" }
 messaging = { path = "../../crates/messaging" }
-organization-contracts = { path = "../../crates/organization-contracts" }
-client-contracts = { path = "../../crates/client-contracts" }
-supplier-contracts = { path = "../../crates/supplier-contracts" }
-product-contracts = { path = "../../crates/product-contracts" }
+organization-contracts = { path = "../../crates/contracts/organization-contracts" }
+client-contracts = { path = "../../crates/contracts/client-contracts" }
+supplier-contracts = { path = "../../crates/contracts/supplier-contracts" }
+product-contracts = { path = "../../crates/contracts/product-contracts" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0"
 async-trait = "0.1"

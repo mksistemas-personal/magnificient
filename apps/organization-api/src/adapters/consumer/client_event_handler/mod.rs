@@ -79,14 +79,11 @@ impl MessageHandler<ClientEvent> for ClientEventHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::organization_config::{
-        DatabaseConfig, LoggingConfig, OrganizationAppConfig, ServerConfig,
-    };
+    use crate::config::organization_config::OrganizationAppConfig;
     use crate::domain::{
         ClientId, Organization, OrganizationEntityType, OrganizationId, OrganizationLink,
     };
     use crate::infrastructure::in_memory_organization_repository::InMemoryOrganizationRepository;
-    use messaging::RabbitMqConfig;
     use shared::entities::{AuditFields, Document, DocumentType, TSID};
     use std::sync::Arc;
     use steps::{
@@ -95,35 +92,8 @@ mod tests {
     };
 
     fn create_test_app_state() -> (AppState, InMemoryOrganizationRepository) {
-        let config = Arc::new(OrganizationAppConfig {
-            server: ServerConfig {
-                host: "127.0.0.1".to_string(),
-                port: 8080,
-            },
-            database: DatabaseConfig {
-                host: "localhost".to_string(),
-                port: 5432,
-                name: "test".to_string(),
-                username: "postgres".to_string(),
-                password: "password".to_string(),
-                max_connections: None,
-                min_connections: None,
-                acquire_timeout_secs: None,
-            },
-            rabbitmq: RabbitMqConfig {
-                rabbitmq_url: "amqp://guest:guest@localhost:5672".to_string(),
-                rabbitmq_prefetch_count: 10,
-                rabbitmq_reconnect_max_attempts: 3,
-                rabbitmq_reconnect_initial_ms: 100,
-                rabbitmq_reconnect_max_ms: 1000,
-                rabbitmq_retry_max_attempts: 3,
-                rabbitmq_retry_initial_ms: 100,
-                rabbitmq_retry_max_ms: 1000,
-            },
-            logging: LoggingConfig {
-                level: "info".to_string(),
-            },
-        });
+        let config: Arc<OrganizationAppConfig> =
+            Arc::new(crate::test_support::organization_app_config());
         let db = database::DatabaseConnection::connect_lazy_with_config(
             &config.database.to_connection_config(),
         );

@@ -21,3 +21,8 @@ rabbitmq_retry_max_ms = 10000
 
 [logging]
 level = "info"
+
+[auth]
+keycloak_url = "http://keycloak.local:9090/realms/magnificient/"
+realm = "magnificient"
+audience = "organization-api-client"

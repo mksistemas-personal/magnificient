@@ -46,6 +46,7 @@ async fn setup_database(
         combine_migrators([shared::database::migrator(), sqlx::migrate!("./migrations")]),
         "organization_api_migrations",
     );
+
     // The organization-specific migrations were consolidated into one script.
     // Ignore their retired version rows in databases that have not yet been reset.
     migrator.set_ignore_missing(true);
@@ -113,13 +114,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     init_tracing();
 
     let config = Arc::new(OrganizationAppConfig::load().expect("Fail to load configurations"));
+    let auth_layer = shared::auth::create_keycloak_layer(&config.auth)
+        .await
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
     let db = setup_database(&config).await?;
     let address = format!("{}:{}", config.server.host, config.server.port);
     let listener = TcpListener::bind(&address).await?;
     let (state, consumer_registry) = setup_messaging(&config, db).await?;
 
     info!("Organization API listening on http://{address}");
-    let server_result = axum::serve(listener, create_router(state)).await;
+    let server_result = axum::serve(listener, create_router(state, auth_layer)).await;
     consumer_registry.shutdown().await;
     server_result?;
     Ok(())

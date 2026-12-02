@@ -10,3 +10,10 @@ pub struct ServerConfig {
 pub struct LoggingConfig {
     pub level: String,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct AuthConfig {
+    pub keycloak_url: String,
+    pub realm: String,
+    pub audience: String,
+}

@@ -2,6 +2,7 @@ use config::{Config, ConfigError};
 use database::DatabaseConnectionConfig;
 use messaging::RabbitMqConfig;
 use serde::Deserialize;
+use shared::config::AuthConfig;
 pub use shared::config::{LoggingConfig, ServerConfig};
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -10,6 +11,7 @@ pub struct OrganizationAppConfig {
     pub database: DatabaseConfig,
     pub rabbitmq: RabbitMqConfig,
     pub logging: LoggingConfig,
+    pub auth: AuthConfig,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -108,6 +110,11 @@ mod tests {
             },
             logging: LoggingConfig {
                 level: "info".to_string(),
+            },
+            auth: AuthConfig {
+                keycloak_url: "http://localhost:8080/".to_string(),
+                realm: "magnificient".to_string(),
+                audience: "organization-api".to_string(),
             },
         };
 

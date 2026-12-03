@@ -2,13 +2,24 @@ use crate::adapters::api::handlers::{health, organizations_controller};
 use crate::adapters::api::state::AppState;
 use axum::{
     Router,
+    extract::Request,
+    response::IntoResponse,
+    routing::Route,
     routing::{get, post, put},
 };
-use axum_keycloak_auth::layer::KeycloakAuthLayer;
+use std::convert::Infallible;
+use tower::{Layer, Service};
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::trace::TraceLayer;
 
-pub fn create_router(state: AppState, auth_layer: KeycloakAuthLayer<String>) -> Router {
+pub fn create_router<L>(state: AppState, auth_layer: L) -> Router
+where
+    L: Layer<Route> + Clone + Send + Sync + 'static,
+    L::Service: Service<Request> + Clone + Send + Sync + 'static,
+    <L::Service as Service<Request>>::Error: Into<Infallible>,
+    <L::Service as Service<Request>>::Future: Send + 'static,
+    <L::Service as Service<Request>>::Response: IntoResponse,
+{
     let cors = CorsLayer::new()
         .allow_origin(Any)
         .allow_methods(Any)

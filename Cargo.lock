@@ -3362,8 +3362,10 @@ dependencies = [
  "chrono",
  "reqwest",
  "serde",
+ "serde_json",
  "sqlx",
  "tokio",
+ "tower",
  "tracing",
  "tsid",
 ]

@@ -27,6 +27,8 @@ level = "debug"
 keycloak_url = "http://localhost:8080/"
 realm = "magnificient"
 audience = "organization-api"
+client_id = "organization-api-client"
+client_secret = "local-dev-secret"
 "#;
 
 pub fn organization_app_config<T>() -> T

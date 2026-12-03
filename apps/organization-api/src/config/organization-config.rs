@@ -115,6 +115,8 @@ mod tests {
                 keycloak_url: "http://localhost:8080/".to_string(),
                 realm: "magnificient".to_string(),
                 audience: "organization-api".to_string(),
+                client_id: "organization-api-client".to_string(),
+                client_secret: "local-dev-secret".to_string(),
             },
         };
 
@@ -124,6 +126,8 @@ mod tests {
         assert_eq!(shared_config.server.host, "127.0.0.1");
         assert_eq!(shared_config.server.port, 8080);
         assert_eq!(shared_clone.database.name, "magnificient");
+        assert_eq!(shared_clone.auth.client_id, "organization-api-client");
+        assert_eq!(shared_clone.auth.client_secret, "local-dev-secret");
         assert_eq!(
             shared_clone.database.connection_url(),
             "postgres://admin:secret@localhost:5432/magnificient"

@@ -16,4 +16,6 @@ pub struct AuthConfig {
     pub keycloak_url: String,
     pub realm: String,
     pub audience: String,
+    pub client_id: String,
+    pub client_secret: String,
 }

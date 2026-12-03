@@ -1,7 +1,6 @@
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
 use integration_test_support::http::{json_request, response_json};
-use organizacao_api::adapters::api::create_router;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -9,7 +8,7 @@ mod common;
 
 fn setup_test_app() -> axum::Router {
     let (state, _) = common::setup_test_state();
-    create_router(state)
+    common::create_test_router(state)
 }
 
 #[tokio::test]
@@ -317,7 +316,7 @@ async fn test_tenant_scoped_organization_api_flow() {
     let tenant = "tenant-integration";
     let (mut state, _) = common::setup_test_state();
     state.tenant = tenant.to_string();
-    let app = create_router(state);
+    let app = common::create_test_router(state);
 
     let create_payload = json!({
         "name": "Organização integrada",

@@ -2,6 +2,7 @@ use config::{Config, ConfigError};
 use database::DatabaseConnectionConfig;
 use messaging::RabbitMqConfig;
 use serde::Deserialize;
+use shared::config::AuthConfig;
 pub use shared::config::{LoggingConfig, ServerConfig};
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -10,6 +11,7 @@ pub struct OrganizationAppConfig {
     pub database: DatabaseConfig,
     pub rabbitmq: RabbitMqConfig,
     pub logging: LoggingConfig,
+    pub auth: AuthConfig,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -109,6 +111,13 @@ mod tests {
             logging: LoggingConfig {
                 level: "info".to_string(),
             },
+            auth: AuthConfig {
+                keycloak_url: "http://localhost:8080/".to_string(),
+                realm: "magnificient".to_string(),
+                audience: "organization-api".to_string(),
+                client_id: "organization-api-client".to_string(),
+                client_secret: "local-dev-secret".to_string(),
+            },
         };
 
         let shared_config = Arc::new(config.clone());
@@ -117,6 +126,8 @@ mod tests {
         assert_eq!(shared_config.server.host, "127.0.0.1");
         assert_eq!(shared_config.server.port, 8080);
         assert_eq!(shared_clone.database.name, "magnificient");
+        assert_eq!(shared_clone.auth.client_id, "organization-api-client");
+        assert_eq!(shared_clone.auth.client_secret, "local-dev-secret");
         assert_eq!(
             shared_clone.database.connection_url(),
             "postgres://admin:secret@localhost:5432/magnificient"

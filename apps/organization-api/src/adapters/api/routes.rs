@@ -2,20 +2,34 @@ use crate::adapters::api::handlers::{health, organizations_controller};
 use crate::adapters::api::state::AppState;
 use axum::{
     Router,
+    extract::Request,
+    response::IntoResponse,
+    routing::Route,
     routing::{get, post, put},
 };
+use std::convert::Infallible;
+use tower::{Layer, Service};
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::trace::TraceLayer;
 
-pub fn create_router(state: AppState) -> Router {
+pub fn create_router<L>(state: AppState, auth_layer: L) -> Router
+where
+    L: Layer<Route> + Clone + Send + Sync + 'static,
+    L::Service: Service<Request> + Clone + Send + Sync + 'static,
+    <L::Service as Service<Request>>::Error: Into<Infallible>,
+    <L::Service as Service<Request>>::Future: Send + 'static,
+    <L::Service as Service<Request>>::Response: IntoResponse,
+{
     let cors = CorsLayer::new()
         .allow_origin(Any)
         .allow_methods(Any)
         .allow_headers(Any);
 
-    Router::new()
+    let public_routes = Router::new()
         .route("/health", get(health::health_check))
-        .route("/api/v1/health", get(health::health_check))
+        .route("/api/v1/health", get(health::health_check));
+
+    let protected_routes = Router::new()
         .route(
             "/api/v1/organizations",
             post(organizations_controller::create_organization)
@@ -38,6 +52,11 @@ pub fn create_router(state: AppState) -> Router {
                 .delete(organizations_controller::delete_organization_for_tenant)
                 .get(organizations_controller::get_by_id_organization_for_tenant),
         )
+        .route_layer(auth_layer);
+
+    Router::new()
+        .merge(public_routes)
+        .merge(protected_routes)
         .layer(TraceLayer::new_for_http())
         .layer(cors)
         .with_state(state)
@@ -45,16 +64,14 @@ pub fn create_router(state: AppState) -> Router {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::config::organization_config::{
-        DatabaseConfig, LoggingConfig, OrganizationAppConfig, ServerConfig,
-    };
+    use super::{AppState, create_router as create_authenticated_router};
+    use crate::config::organization_config::OrganizationAppConfig;
     use crate::domain::organization::{Organization, OrganizationId};
     use crate::domain::organization_repository::OrganizationRepository;
     use crate::infrastructure::in_memory_organization_repository::InMemoryOrganizationRepository;
+    use axum::Router;
     use axum::body::{Body, to_bytes};
     use axum::http::{Request, StatusCode, header};
-    use messaging::RabbitMqConfig;
     use serde_json::{Value, json};
     use shared::entities::{AuditFields, Document, DocumentType};
     use std::sync::Arc;
@@ -62,35 +79,7 @@ mod tests {
     use tsid::create_tsid;
 
     fn create_test_state_with_repo(repository: InMemoryOrganizationRepository) -> AppState {
-        let config = OrganizationAppConfig {
-            server: ServerConfig {
-                host: "127.0.0.1".to_string(),
-                port: 8080,
-            },
-            database: DatabaseConfig {
-                host: "localhost".to_string(),
-                port: 5432,
-                name: "test_db".to_string(),
-                username: "admin".to_string(),
-                password: "secret".to_string(),
-                max_connections: None,
-                min_connections: None,
-                acquire_timeout_secs: None,
-            },
-            rabbitmq: RabbitMqConfig {
-                rabbitmq_url: "amqp://rabbitmq:rabbitmq@localhost:5672/%2f".to_string(),
-                rabbitmq_prefetch_count: 10,
-                rabbitmq_reconnect_max_attempts: 0,
-                rabbitmq_reconnect_initial_ms: 1000,
-                rabbitmq_reconnect_max_ms: 30000,
-                rabbitmq_retry_max_attempts: 3,
-                rabbitmq_retry_initial_ms: 1000,
-                rabbitmq_retry_max_ms: 10000,
-            },
-            logging: LoggingConfig {
-                level: "debug".to_string(),
-            },
-        };
+        let config: OrganizationAppConfig = crate::test_support::organization_app_config();
         let db = database::DatabaseConnection::connect_lazy_with_config(
             &config.database.to_connection_config(),
         );
@@ -99,6 +88,16 @@ mod tests {
 
     fn create_test_state() -> AppState {
         create_test_state_with_repo(InMemoryOrganizationRepository::new())
+    }
+
+    fn create_router(state: AppState) -> Router {
+        let config: OrganizationAppConfig = crate::test_support::organization_app_config();
+        let auth_layer = shared::auth::create_keycloak_layer_with_passthrough(
+            &config.auth,
+            axum_keycloak_auth::PassthroughMode::Pass,
+        )
+        .expect("test Keycloak auth layer should be valid");
+        create_authenticated_router(state, auth_layer)
     }
 
     /// Seed helper para testes: salva uma organização no repositório in-memory.
@@ -129,6 +128,28 @@ mod tests {
         let json_body: Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(json_body["status"], "UP");
         assert_eq!(json_body["service"], "organization-api");
+    }
+
+    #[tokio::test]
+    async fn test_protected_routes_require_authentication() {
+        let config: OrganizationAppConfig = crate::test_support::organization_app_config();
+        let auth_layer = shared::auth::create_keycloak_layer(&config.auth)
+            .await
+            .expect("Keycloak auth layer should be valid");
+        let app = create_authenticated_router(create_test_state(), auth_layer);
+
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .method("GET")
+                    .uri("/api/v1/organizations")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
     }
 
     #[tokio::test]

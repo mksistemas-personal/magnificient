@@ -2420,7 +2420,6 @@ dependencies = [
  "organization-contracts",
  "product-contracts",
  "rabbit_warren",
- "reqwest",
  "serde",
  "serde_json",
  "shared",

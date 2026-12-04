@@ -24,14 +24,13 @@ use supplier_contracts::v1::{
 use tokio::net::TcpListener;
 use tracing::info;
 
-//const DEFAULT_LOG_FILTER: &str = "info,organizacao_api=debug,tower_http=debug,database=debug";
-const DEBUG_LOG_FILTER: &str = "debug,organizacao_api=debug,tower_http=debug,database=debug";
+const DEFAULT_LOG_FILTER: &str = "info,organizacao_api=debug,tower_http=debug,database=debug";
 
 fn init_tracing() {
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| DEBUG_LOG_FILTER.into()),
+                .unwrap_or_else(|_| DEFAULT_LOG_FILTER.into()),
         )
         .init();
 }

@@ -21,8 +21,8 @@ use supplier_api::infrastructure::InMemorySupplierRepository;
 use tower::ServiceExt;
 use tsid::TSID;
 
-fn setup_test_state() -> AppState {
-    let config = SupplierAppConfig {
+fn test_app_config() -> SupplierAppConfig {
+    SupplierAppConfig {
         server: ServerConfig {
             host: "127.0.0.1".to_string(),
             port: 8080,
@@ -52,7 +52,16 @@ fn setup_test_state() -> AppState {
         logging: LoggingConfig {
             level: "debug".to_string(),
         },
-    };
+        auth: shared::config::AuthConfig {
+            keycloak_url: "http://127.0.0.1:0/".to_string(),
+            realm: "test-realm".to_string(),
+            audience: "supplier-api".to_string(),
+        },
+    }
+}
+
+fn setup_test_state() -> AppState {
+    let config = test_app_config();
     let db = database::DatabaseConnection::connect_lazy_with_config(&config.database);
     AppState::new_with_repositories(
         Arc::new(config),
@@ -63,7 +72,16 @@ fn setup_test_state() -> AppState {
 }
 
 fn setup_test_app() -> axum::Router {
-    create_router(setup_test_state())
+    setup_test_app_with_auth(axum_keycloak_auth::PassthroughMode::Pass)
+}
+
+fn setup_test_app_with_auth(passthrough_mode: axum_keycloak_auth::PassthroughMode) -> axum::Router {
+    let state = setup_test_state();
+    let auth_config = test_app_config().auth;
+    let auth_layer =
+        shared::auth::create_keycloak_layer_with_passthrough(&auth_config, passthrough_mode)
+            .expect("test Keycloak auth layer should be valid");
+    create_router(state, auth_layer)
 }
 
 fn map_api_error<E>(error: E) -> ApiError
@@ -171,6 +189,26 @@ async fn versioned_health_check_returns_service_status() {
     let (status, body) = response_json(response).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["status"], "UP");
+}
+
+#[tokio::test]
+async fn protected_supplier_routes_reject_requests_without_a_bearer_token() {
+    let response = setup_test_app_with_auth(axum_keycloak_auth::PassthroughMode::Block)
+        .oneshot(empty_request(Method::GET, "/api/v1/test-tenant/suppliers"))
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn health_check_remains_public_when_authentication_is_blocking() {
+    let response = setup_test_app_with_auth(axum_keycloak_auth::PassthroughMode::Block)
+        .oneshot(empty_request(Method::GET, "/health"))
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::OK);
 }
 
 #[tokio::test]

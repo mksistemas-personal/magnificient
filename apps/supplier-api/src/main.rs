@@ -18,7 +18,12 @@ fn init_tracing(config: &SupplierAppConfig) {
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| config.logging.level.clone().into()),
+                .unwrap_or_else(|_| config.logging.level.clone().into())
+                .add_directive(
+                    "axum_keycloak_auth=trace"
+                        .parse()
+                        .expect("valid log directive"),
+                ),
         )
         .init();
 }
@@ -79,13 +84,16 @@ fn register_events(
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = Arc::new(SupplierAppConfig::load()?);
     init_tracing(&config);
+    let auth_layer = shared::auth::create_keycloak_layer(&config.auth)
+        .await
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
     let db = setup_database(&config).await?;
     let address = format!("{}:{}", config.server.host, config.server.port);
     let listener = TcpListener::bind(&address).await?;
     let (state, consumer_registry) = setup_messaging(&config, db).await?;
 
     info!("Supplier API listening on http://{address}");
-    let server_result = axum::serve(listener, create_router(state)).await;
+    let server_result = axum::serve(listener, create_router(state, auth_layer)).await;
     consumer_registry.shutdown().await;
     server_result?;
     Ok(())

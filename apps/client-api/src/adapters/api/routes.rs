@@ -2,17 +2,31 @@ use crate::adapters::api::handlers;
 use crate::adapters::api::state::AppState;
 use axum::{
     Router,
+    extract::Request,
+    response::IntoResponse,
+    routing::Route,
     routing::{get, post},
 };
+use std::convert::Infallible;
+use tower::{Layer, Service};
 use tower_http::{
     cors::{Any, CorsLayer},
     trace::TraceLayer,
 };
 
-pub fn create_router(state: AppState) -> Router {
-    Router::new()
+pub fn create_router<L>(state: AppState, auth_layer: L) -> Router
+where
+    L: Layer<Route> + Clone + Send + Sync + 'static,
+    L::Service: Service<Request> + Clone + Send + Sync + 'static,
+    <L::Service as Service<Request>>::Error: Into<Infallible>,
+    <L::Service as Service<Request>>::Future: Send + 'static,
+    <L::Service as Service<Request>>::Response: IntoResponse,
+{
+    let public_routes = Router::new()
         .route("/health", get(handlers::health_check))
-        .route("/api/v1/health", get(handlers::health_check))
+        .route("/api/v1/health", get(handlers::health_check));
+
+    let protected_routes = Router::new()
         .route(
             "/api/v1/{tenant}/clients",
             post(handlers::create_client).get(handlers::find_clients),
@@ -23,6 +37,11 @@ pub fn create_router(state: AppState) -> Router {
                 .put(handlers::update_client)
                 .delete(handlers::delete_client),
         )
+        .route_layer(auth_layer);
+
+    Router::new()
+        .merge(public_routes)
+        .merge(protected_routes)
         .layer(TraceLayer::new_for_http())
         .layer(
             CorsLayer::new()

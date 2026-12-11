@@ -537,6 +537,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "axum",
+ "axum-keycloak-auth",
  "chrono",
  "client-contracts",
  "config",
@@ -2420,7 +2421,6 @@ dependencies = [
  "organization-contracts",
  "product-contracts",
  "rabbit_warren",
- "reqwest",
  "serde",
  "serde_json",
  "shared",
@@ -2697,6 +2697,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "axum",
+ "axum-keycloak-auth",
  "chrono",
  "config",
  "database",
@@ -3695,6 +3696,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "axum",
+ "axum-keycloak-auth",
  "chrono",
  "config",
  "database",

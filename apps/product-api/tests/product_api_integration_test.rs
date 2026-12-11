@@ -10,7 +10,7 @@ use product_api::application::{
     CreateProductRequest, DeleteProductRequest, FindProductsRequest, GetProductByIdRequest,
     UpdateProductRequest,
 };
-use product_api::config::{LoggingConfig, ProductAppConfig, ServerConfig};
+use product_api::config::{AuthConfig, LoggingConfig, ProductAppConfig, ServerConfig};
 use product_api::domain::{OrganizationId, ProductId};
 use product_api::infrastructure::InMemoryProductRepository;
 use serde_json::{Value, json};
@@ -20,8 +20,8 @@ use std::sync::Arc;
 use tower::ServiceExt;
 use tsid::TSID;
 
-fn setup_test_state() -> AppState {
-    let config = ProductAppConfig {
+fn test_app_config() -> ProductAppConfig {
+    ProductAppConfig {
         server: ServerConfig {
             host: "127.0.0.1".to_string(),
             port: 8080,
@@ -51,13 +51,31 @@ fn setup_test_state() -> AppState {
         logging: LoggingConfig {
             level: "debug".to_string(),
         },
-    };
+        auth: AuthConfig {
+            keycloak_url: "http://127.0.0.1:0/".to_string(),
+            realm: "test-realm".to_string(),
+            audience: "product-api".to_string(),
+        },
+    }
+}
+
+fn setup_test_state() -> AppState {
+    let config = test_app_config();
     let db = database::DatabaseConnection::connect_lazy_with_config(&config.database);
     AppState::new_with_repository(Arc::new(config), db, InMemoryProductRepository::new())
 }
 
 fn setup_test_app() -> axum::Router {
-    create_router(setup_test_state())
+    setup_test_app_with_auth(axum_keycloak_auth::PassthroughMode::Pass)
+}
+
+fn setup_test_app_with_auth(passthrough_mode: axum_keycloak_auth::PassthroughMode) -> axum::Router {
+    let state = setup_test_state();
+    let auth_config = test_app_config().auth;
+    let auth_layer =
+        shared::auth::create_keycloak_layer_with_passthrough(&auth_config, passthrough_mode)
+            .expect("test Keycloak auth layer should be valid");
+    create_router(state, auth_layer)
 }
 
 fn map_api_error<E>(error: E) -> ApiError
@@ -165,6 +183,31 @@ async fn test_health_check_v1() {
     let (status, body) = response_json(response).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["status"], "UP");
+}
+
+#[tokio::test]
+async fn protected_product_routes_reject_requests_without_a_bearer_token() {
+    let response = setup_test_app_with_auth(axum_keycloak_auth::PassthroughMode::Block)
+        .oneshot(empty_request(Method::GET, "/api/v1/test-tenant/products"))
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn health_checks_remain_public_when_authentication_is_blocking() {
+    let app = setup_test_app_with_auth(axum_keycloak_auth::PassthroughMode::Block);
+
+    for path in ["/health", "/api/v1/health"] {
+        let response = app
+            .clone()
+            .oneshot(empty_request(Method::GET, path))
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::OK, "{path}");
+    }
 }
 
 #[tokio::test]

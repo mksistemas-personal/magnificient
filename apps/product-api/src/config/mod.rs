@@ -2,7 +2,7 @@ use config::{Config, ConfigError};
 use database::DatabaseConnectionConfig;
 use messaging::RabbitMqConfig;
 use serde::Deserialize;
-pub use shared::config::{LoggingConfig, ServerConfig};
+pub use shared::config::{AuthConfig, LoggingConfig, ServerConfig};
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ProductAppConfig {
@@ -10,6 +10,7 @@ pub struct ProductAppConfig {
     pub database: DatabaseConnectionConfig,
     pub rabbitmq: RabbitMqConfig,
     pub logging: LoggingConfig,
+    pub auth: AuthConfig,
 }
 
 impl ProductAppConfig {

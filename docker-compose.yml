@@ -1,0 +1,94 @@
+# Ambiente local completo: Postgres, RabbitMQ, Keycloak e as 4 APIs.
+#   docker compose up -d --build
+# Detalhes no README (seção "Subindo localmente").
+name: magnificient
+
+x-app-env: &app-env
+  APP__SERVER__HOST: "0.0.0.0"
+  APP__DATABASE__HOST: postgres
+  APP__DATABASE__PORT: "5432"
+  APP__RABBITMQ__RABBITMQ_URL: "amqp://admin:admin%40123@rabbitmq:5672/magnificient"
+  RUST_LOG: "info,tower_http=debug"
+
+x-app: &app
+  image: magnificient-apis:local
+  restart: on-failure
+  depends_on:
+    postgres: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin@123
+      POSTGRES_DB: magnificient
+    ports: ["${POSTGRES_HOST_PORT:-5432}:5432"]
+    volumes:
+      - ./deploy/docker/local/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d magnificient"]
+      interval: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin@123
+      RABBITMQ_DEFAULT_VHOST: magnificient
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      retries: 30
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Issuer fixo: tokens emitidos via localhost:9090 batem com o issuer
+      # que a organization-api espera (http://keycloak:8080/realms/magnificient)
+      KC_HOSTNAME: http://keycloak:8080
+    ports: ["9090:8080"]
+    volumes:
+      - ./deploy/keycloak/realm-magnificient.json:/opt/keycloak/data/import/realm-magnificient.json:ro
+
+  organization-api:
+    <<: *app
+    build:
+      context: .
+      dockerfile: deploy/docker/local/Dockerfile
+    command: ["organizacao-api"]
+    environment:
+      <<: *app-env
+      APP__AUTH__KEYCLOAK_URL: http://keycloak:8080/
+    ports: ["8181:8181"]
+
+  client-api:
+    <<: *app
+    command: ["cliente-api"]
+    environment: *app-env
+    ports: ["8182:8182"]
+    depends_on: [organization-api]
+
+  supplier-api:
+    <<: *app
+    command: ["supplier-api"]
+    environment: *app-env
+    ports: ["8183:8183"]
+    depends_on: [organization-api]
+
+  product-api:
+    <<: *app
+    command: ["product-api"]
+    environment: *app-env
+    ports: ["8184:8184"]
+    depends_on: [organization-api]
+
+volumes:
+  pgdata:

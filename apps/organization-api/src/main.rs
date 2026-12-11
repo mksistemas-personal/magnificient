@@ -30,7 +30,12 @@ fn init_tracing() {
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| DEFAULT_LOG_FILTER.into()),
+                .unwrap_or_else(|_| DEFAULT_LOG_FILTER.into())
+                .add_directive(
+                    "axum_keycloak_auth=trace"
+                        .parse()
+                        .expect("valid log directive"),
+                ),
         )
         .init();
 }

@@ -537,6 +537,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "axum",
+ "axum-keycloak-auth",
  "chrono",
  "client-contracts",
  "config",

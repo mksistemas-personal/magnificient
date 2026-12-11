@@ -2,10 +2,11 @@ use crate::config::AuthConfig;
 use axum_keycloak_auth::{
     PassthroughMode, Url,
     instance::{KeycloakAuthInstance, KeycloakConfig},
-    layer::KeycloakAuthLayer,
+    layer::{KeycloakAuthLayer, UnverifiedJwtHeaderLogging},
     validation::{Algorithm, ValidationPolicy},
 };
 use std::{error::Error, time::Duration};
+use tracing::Level;
 
 pub async fn create_keycloak_layer(
     auth: &AuthConfig,
@@ -38,6 +39,9 @@ pub fn create_keycloak_layer_with_passthrough(
         .passthrough_mode(passthrough_mode)
         .expected_audiences(vec![auth.audience.clone()])
         .validation_policy(validation_policy)
+        .dangerously_log_authentication_errors(Level::DEBUG)
+        .dangerously_log_token_extraction_errors(Level::TRACE)
+        .dangerously_log_unverified_jwt_header(UnverifiedJwtHeaderLogging::Metadata(Level::TRACE))
         .build())
 }
 

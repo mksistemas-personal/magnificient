@@ -1,5 +1,5 @@
+use super::data::DeleteOrganizationProductsRequest;
 use crate::application::ProductPersistence;
-use crate::application::delete_organization_products_usecase::data::DeleteOrganizationProductsRequest;
 use shared::entities::BusinessError;
 use shared::types::PageRequest;
 

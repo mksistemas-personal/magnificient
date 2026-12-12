@@ -1,9 +1,7 @@
+use super::data::{BuiltContextData, InitialContextData, ValidatedContextData};
+use super::states::{Built, Initial, ProductValidated};
 use crate::application::ProductBusinessErrors;
 use crate::application::ProductPersistence;
-use crate::application::add_usecase::data::{
-    BuiltContextData, InitialContextData, ValidatedContextData,
-};
-use crate::application::add_usecase::states::{Built, Initial, ProductValidated};
 use crate::domain::{Product, ProductId};
 use async_trait::async_trait;
 use shared::entities::{AuditFields, BusinessError, Context};

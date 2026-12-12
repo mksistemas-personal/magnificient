@@ -1,7 +1,7 @@
+use super::data::{GetProductByIdRequest, InitialContextData};
+use super::states::Initial;
+use super::steps::{FindProductByIdContext, ValidateInitialContext};
 use crate::application::ProductPersistence;
-use crate::application::by_id_usecase::data::{GetProductByIdRequest, InitialContextData};
-use crate::application::by_id_usecase::states::Initial;
-use crate::application::by_id_usecase::steps::{FindProductByIdContext, ValidateInitialContext};
 use crate::domain::Product;
 use async_trait::async_trait;
 use shared::entities::{AsyncGetByIdUseCase, BusinessError, Context};

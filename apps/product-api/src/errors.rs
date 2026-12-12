@@ -11,6 +11,7 @@ impl ProductBusinessErrors {
     pub const UPDATER_REQUIRED: &'static str = "product.updater.required";
     pub const ORGANIZATION_REQUIRED: &'static str = "product.organization.required";
     pub const ORGANIZATION_ID_INVALID: &'static str = "product.organization_id.invalid";
+    pub const PRODUCT_ID_INVALID: &'static str = "product.id.invalid";
     pub const ORGANIZATION_NOT_FOUND: &'static str = "product.organization.not.found";
     pub const PAGINATION_INVALID: &'static str = "product.pagination.invalid";
     pub const PERSIST_FAILED: &'static str = "product.persist.failed";

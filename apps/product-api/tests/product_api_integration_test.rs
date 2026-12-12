@@ -12,7 +12,7 @@ use product_api::application::{
 };
 use product_api::config::{AuthConfig, LoggingConfig, ProductAppConfig, ServerConfig};
 use product_api::domain::{OrganizationId, ProductId};
-use product_api::infrastructure::InMemoryProductRepository;
+use product_api::infrastructure::{InMemoryProductRepository, InMemorySupplierProductRepository};
 use serde_json::{Value, json};
 use shared::errors::api_error::ApiError;
 use shared::types::PageRequest;
@@ -76,6 +76,31 @@ fn setup_test_app_with_auth(passthrough_mode: axum_keycloak_auth::PassthroughMod
         shared::auth::create_keycloak_layer_with_passthrough(&auth_config, passthrough_mode)
             .expect("test Keycloak auth layer should be valid");
     create_router(state, auth_layer)
+}
+
+fn setup_tenant_test_app() -> (axum::Router, Vec<TSID>) {
+    let config = Arc::new(test_app_config());
+    let db = database::DatabaseConnection::connect_lazy_with_config(&config.database);
+    let organization_ids = vec![TSID::from(7000_u64), TSID::from(7001_u64)];
+    let state = AppState::new_with_repositories(
+        config.clone(),
+        db,
+        "test-tenant",
+        InMemoryProductRepository::new(),
+        InMemorySupplierProductRepository::new(
+            organization_ids
+                .iter()
+                .copied()
+                .map(OrganizationId::new)
+                .collect(),
+        ),
+    );
+    let auth_layer = shared::auth::create_keycloak_layer_with_passthrough(
+        &config.auth,
+        axum_keycloak_auth::PassthroughMode::Pass,
+    )
+    .expect("test Keycloak auth layer should be valid");
+    (create_router(state, auth_layer), organization_ids)
 }
 
 fn map_api_error<E>(error: E) -> ApiError
@@ -193,6 +218,99 @@ async fn protected_product_routes_reject_requests_without_a_bearer_token() {
         .unwrap();
 
     assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn create_supplier_product_endpoint_creates_links_for_active_organizations() {
+    let (app, organization_ids) = setup_tenant_test_app();
+    let product_response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "organization_id": organization_ids[0].to_string(),
+                        "name": "Supplier product",
+                        "sku": "SUP-100",
+                        "price": 19.95,
+                        "created_by": "integration-test"
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let (status, product) = response_json(product_response).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let product_id = product["id"]
+        .as_str()
+        .expect("created product should have an id")
+        .to_owned();
+
+    let supplier_product_response = app
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products/suppliers")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "product_id": product_id,
+                        "sku": "SUPPLIER-SKU-100",
+                        "price": 24.50
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let (status, supplier_products) = response_json(supplier_product_response).await;
+
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(
+        supplier_products.as_array().unwrap().len(),
+        organization_ids.len()
+    );
+    for (supplier_product, organization_id) in supplier_products
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(organization_ids)
+    {
+        assert_eq!(
+            supplier_product["product_id"].as_str(),
+            Some(product_id.as_str())
+        );
+        assert_eq!(
+            supplier_product["organization_id"].as_str(),
+            Some(organization_id.to_string().as_str())
+        );
+        assert_eq!(supplier_product["sku"], "SUPPLIER-SKU-100");
+        assert_eq!(supplier_product["price"], 24.50);
+    }
+}
+
+#[tokio::test]
+async fn create_supplier_product_endpoint_rejects_invalid_product_id() {
+    let (app, _) = setup_tenant_test_app();
+    let response = app
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products/suppliers")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(json!({ "product_id": "invalid" }).to_string()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
 }
 
 #[tokio::test]

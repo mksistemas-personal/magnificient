@@ -32,6 +32,10 @@ where
             post(handlers::create_product).get(handlers::find_products),
         )
         .route(
+            "/api/v1/{tenant}/products/suppliers",
+            post(handlers::create_supplier_product),
+        )
+        .route(
             "/api/v1/{tenant}/products/{id}",
             get(handlers::get_product)
                 .put(handlers::update_product)

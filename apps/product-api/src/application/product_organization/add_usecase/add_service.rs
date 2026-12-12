@@ -1,9 +1,7 @@
+use super::data::{CreateProductRequest, InitialContextData};
+use super::states::Initial;
+use super::steps::{BuildProductContext, PersistProductContext, ValidateInitialContext};
 use crate::application::ProductPersistence;
-use crate::application::add_usecase::data::{CreateProductRequest, InitialContextData};
-use crate::application::add_usecase::states::Initial;
-use crate::application::add_usecase::steps::{
-    BuildProductContext, PersistProductContext, ValidateInitialContext,
-};
 use crate::domain::Product;
 use async_trait::async_trait;
 use shared::entities::{AsyncAddEntityUseCase, BusinessError, Context};

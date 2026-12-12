@@ -1,5 +1,5 @@
-use crate::application::all_usecase::data::{InitialContextData, ValidatedContextData};
-use crate::application::all_usecase::states::{Initial, Validated};
+use super::data::{InitialContextData, ValidatedContextData};
+use super::states::{Initial, Validated};
 use crate::application::{ProductBusinessErrors, ProductPersistence};
 use crate::domain::Product;
 use async_trait::async_trait;

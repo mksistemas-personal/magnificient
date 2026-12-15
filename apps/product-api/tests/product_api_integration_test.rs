@@ -87,13 +87,7 @@ fn setup_tenant_test_app() -> (axum::Router, Vec<TSID>) {
         db,
         "test-tenant",
         InMemoryProductRepository::new(),
-        InMemorySupplierProductRepository::new(
-            organization_ids
-                .iter()
-                .copied()
-                .map(OrganizationId::new)
-                .collect(),
-        ),
+        InMemorySupplierProductRepository::default(),
     );
     let auth_layer = shared::auth::create_keycloak_layer_with_passthrough(
         &config.auth,
@@ -221,7 +215,7 @@ async fn protected_product_routes_reject_requests_without_a_bearer_token() {
 }
 
 #[tokio::test]
-async fn create_supplier_product_endpoint_creates_links_for_active_organizations() {
+async fn create_supplier_product_endpoint_accepts_missing_organization() {
     let (app, organization_ids) = setup_tenant_test_app();
     let product_response = app
         .clone()
@@ -251,6 +245,31 @@ async fn create_supplier_product_endpoint_creates_links_for_active_organizations
         .expect("created product should have an id")
         .to_owned();
 
+    let initial_supplier_product_response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products/suppliers")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "product_id": product_id,
+                        "organization_id": organization_ids[0].to_string(),
+                        "sku": "INITIAL-SKU",
+                        "price": 12.50
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let (status, initial_supplier_products) =
+        response_json(initial_supplier_product_response).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(initial_supplier_products.as_array().unwrap().len(), 1);
+
     let supplier_product_response = app
         .oneshot(
             Request::builder()
@@ -272,27 +291,14 @@ async fn create_supplier_product_endpoint_creates_links_for_active_organizations
     let (status, supplier_products) = response_json(supplier_product_response).await;
 
     assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(supplier_products.as_array().unwrap().len(), 1);
     assert_eq!(
-        supplier_products.as_array().unwrap().len(),
-        organization_ids.len()
+        supplier_products[0]["product_id"].as_str(),
+        Some(product_id.as_str())
     );
-    for (supplier_product, organization_id) in supplier_products
-        .as_array()
-        .unwrap()
-        .iter()
-        .zip(organization_ids)
-    {
-        assert_eq!(
-            supplier_product["product_id"].as_str(),
-            Some(product_id.as_str())
-        );
-        assert_eq!(
-            supplier_product["organization_id"].as_str(),
-            Some(organization_id.to_string().as_str())
-        );
-        assert_eq!(supplier_product["sku"], "SUPPLIER-SKU-100");
-        assert_eq!(supplier_product["price"], 24.50);
-    }
+    assert!(supplier_products[0]["organization_id"].is_null());
+    assert_eq!(supplier_products[0]["sku"], "SUPPLIER-SKU-100");
+    assert_eq!(supplier_products[0]["price"], 24.50);
 }
 
 #[tokio::test]

@@ -141,7 +141,6 @@ impl AppState {
             message_publisher,
             create_product: Arc::new(CreateProductService::new(persistence.clone())),
             create_supplier_product: Arc::new(CreateSupplierProductService::new(
-                persistence.clone(),
                 supplier_product_persistence,
             )),
             update_product: Arc::new(UpdateProductService::new(persistence.clone())),

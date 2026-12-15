@@ -124,7 +124,7 @@ impl From<Product> for ProductResponseDto {
 pub struct SupplierProductResponseDto {
     pub id: String,
     pub product_id: String,
-    pub organization_id: String,
+    pub organization_id: Option<String>,
     pub sku: Option<String>,
     pub price: Option<f64>,
 }
@@ -134,7 +134,9 @@ impl From<SupplierProduct> for SupplierProductResponseDto {
         Self {
             id: supplier_product.id().to_string(),
             product_id: supplier_product.product_id().to_string(),
-            organization_id: supplier_product.organization_id().to_string(),
+            organization_id: supplier_product
+                .organization_id()
+                .map(|organization_id| organization_id.to_string()),
             sku: supplier_product.sku().map(String::from),
             price: supplier_product.price(),
         }

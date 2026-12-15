@@ -10,7 +10,7 @@ pub type SupplierProductId = EntityId<SupplierProductMarker>;
 pub struct SupplierProduct {
     id: SupplierProductId,
     product_id: ProductId,
-    organization_id: OrganizationId,
+    organization_id: Option<OrganizationId>,
     sku: Option<String>,
     price: Option<f64>,
 }
@@ -19,7 +19,7 @@ impl SupplierProduct {
     pub fn new(
         id: SupplierProductId,
         product_id: ProductId,
-        organization_id: OrganizationId,
+        organization_id: Option<OrganizationId>,
         sku: Option<String>,
         price: Option<f64>,
     ) -> Self {
@@ -40,7 +40,7 @@ impl SupplierProduct {
         self.product_id
     }
 
-    pub fn organization_id(&self) -> OrganizationId {
+    pub fn organization_id(&self) -> Option<OrganizationId> {
         self.organization_id
     }
 

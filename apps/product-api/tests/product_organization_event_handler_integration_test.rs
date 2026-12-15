@@ -8,6 +8,10 @@ use organization_contracts::v1::OrganizationEvent;
 use product_api::adapters::api::AppState;
 use product_api::adapters::consumer::OrganizationEventHandler;
 use product_api::config::ProductAppConfig;
+use product_api::domain::{
+    OrganizationId, ProductId, SupplierProduct, SupplierProductId, SupplierProductRepository,
+};
+use product_api::infrastructure::PostgresSupplierProductRepository;
 use sqlx::PgPool;
 use std::error::Error;
 use std::sync::Arc;
@@ -235,4 +239,122 @@ async fn delete_organization_event_only_deletes_products_in_its_tenant_and_organ
             .all(|(deleted, updated_by)| *deleted && updated_by == "organization-api")
     );
     assert_eq!(unrelated_rows, vec![false]);
+}
+
+#[tokio::test]
+async fn supplier_product_repository_upserts_records_with_optional_organization() {
+    let config = config::Config::builder()
+        .add_source(
+            config::File::with_name(concat!(env!("CARGO_MANIFEST_DIR"), "/cfg/default"))
+                .required(false),
+        )
+        .add_source(config::Environment::with_prefix("APP").separator("__"))
+        .build()
+        .expect("failed to build product-api test configuration")
+        .try_deserialize::<ProductAppConfig>()
+        .expect("failed to load product-api test configuration");
+    let fixture = TestTenant::create(&config.database)
+        .await
+        .expect("failed to prepare PostgreSQL integration schema");
+
+    let organization_id = TSID::from(8_765_432u64);
+    let product_id = TSID::from(9_000_000u64);
+    let seed_result = async {
+        let insert_organization = format!(
+            "INSERT INTO \"{}\".organizations \
+             (id, name, document_value, document_type, created_by, updated_by) \
+             VALUES ($1, $2, $3, $4, $5, $6)",
+            fixture.schema
+        );
+        sqlx::query(sqlx::AssertSqlSafe(insert_organization.as_str()))
+            .bind(organization_id.number() as i64)
+            .bind("Supplier product test organization")
+            .bind("supplier-product-test-document")
+            .bind("test")
+            .bind("integration-test")
+            .bind("integration-test")
+            .execute(fixture.db.pool())
+            .await?;
+
+        let insert_product = format!(
+            "INSERT INTO \"{}\".products \
+             (id, organization_id, name, created_by, updated_by) \
+             VALUES ($1, $2, $3, $4, $5)",
+            fixture.schema
+        );
+        sqlx::query(sqlx::AssertSqlSafe(insert_product.as_str()))
+            .bind(product_id.number() as i64)
+            .bind(organization_id.number() as i64)
+            .bind("Supplier product test product")
+            .bind("integration-test")
+            .bind("integration-test")
+            .execute(fixture.db.pool())
+            .await?;
+
+        let mut connection = fixture.db.pool().acquire().await?;
+        sqlx::query("SELECT set_config('search_path', $1, false)")
+            .bind(format!("\"{}\"", fixture.schema))
+            .execute(&mut *connection)
+            .await?;
+
+        let repository = PostgresSupplierProductRepository::new();
+        let first = repository
+            .save_or_update(
+                &mut connection,
+                &SupplierProduct::new(
+                    SupplierProductId::new(TSID::from(9_100_000u64)),
+                    ProductId::new(product_id),
+                    None,
+                    Some("UNSCOPED-SKU".to_owned()),
+                    Some(15.0),
+                ),
+            )
+            .await
+            .expect("unscoped supplier product should be inserted");
+        let updated = repository
+            .save_or_update(
+                &mut connection,
+                &SupplierProduct::new(
+                    SupplierProductId::new(TSID::from(9_100_001u64)),
+                    ProductId::new(product_id),
+                    None,
+                    Some("UPDATED-UNSCOPED-SKU".to_owned()),
+                    Some(17.5),
+                ),
+            )
+            .await
+            .expect("unscoped supplier product should be updated");
+        let organization_scoped = repository
+            .save_or_update(
+                &mut connection,
+                &SupplierProduct::new(
+                    SupplierProductId::new(TSID::from(9_100_002u64)),
+                    ProductId::new(product_id),
+                    Some(OrganizationId::new(organization_id)),
+                    Some("SCOPED-SKU".to_owned()),
+                    Some(20.0),
+                ),
+            )
+            .await
+            .expect("organization-scoped supplier product should be inserted");
+
+        assert_eq!(updated.id(), first.id());
+        assert_eq!(updated.organization_id(), None);
+        assert_eq!(updated.sku(), Some("UPDATED-UNSCOPED-SKU"));
+        assert_eq!(updated.price(), Some(17.5));
+        assert_eq!(
+            organization_scoped.organization_id(),
+            Some(OrganizationId::new(organization_id))
+        );
+
+        sqlx::query("RESET search_path")
+            .execute(&mut *connection)
+            .await?;
+        Ok::<(), sqlx::Error>(())
+    }
+    .await;
+
+    let cleanup_result = fixture.cleanup().await;
+    seed_result.expect("failed to exercise supplier product PostgreSQL upsert");
+    cleanup_result.expect("failed to clean up PostgreSQL integration schema");
 }

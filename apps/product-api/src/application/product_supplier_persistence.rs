@@ -1,4 +1,4 @@
-use crate::domain::{OrganizationId, SupplierProduct, SupplierProductRepository};
+use crate::domain::{SupplierProduct, SupplierProductRepository};
 use database::{ConnectionExecutor, UnitOfWork};
 use shared::entities::BusinessError;
 use sqlx::PgPool;
@@ -30,23 +30,14 @@ impl ProductSupplierPersistence {
         self
     }
 
-    pub async fn find_active_organization_ids(&self) -> Result<Vec<OrganizationId>, BusinessError> {
-        let repository = Arc::clone(&self.repository);
-        self.executor
-            .run(move |conn| {
-                Box::pin(async move { repository.find_active_organization_ids(conn).await })
-            })
-            .await
-    }
-
-    pub async fn save_if_absent(
+    pub async fn save_or_update(
         &self,
         supplier_product: SupplierProduct,
     ) -> Result<SupplierProduct, BusinessError> {
         let repository = Arc::clone(&self.repository);
         self.executor
             .run(move |conn| {
-                Box::pin(async move { repository.save_if_absent(conn, &supplier_product).await })
+                Box::pin(async move { repository.save_or_update(conn, &supplier_product).await })
             })
             .await
     }

@@ -48,7 +48,7 @@ async fn setup_database(
     info!("Executing database migrations...");
     let mut migrator = migrator_with_table(
         combine_migrators([shared::database::migrator(), sqlx::migrate!("./migrations")]),
-        "organization_api_migrations",
+        "migrations_organization_api",
     );
 
     // The organization-specific migrations were consolidated into one script.

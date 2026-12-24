@@ -12,6 +12,11 @@ pub trait ValidateInitialContext {
 
 impl ValidateInitialContext for Context<Initial, InitialContextData> {
     fn validate(self) -> Result<Context<Validated, ValidatedContextData>, BusinessError> {
+        if !self.data.request.supplier_id.is_valid() {
+            return Err(BusinessError::invalid_data(
+                ProductBusinessErrors::SUPPLIER_ID_INVALID,
+            ));
+        }
         if !self.data.request.product_id.is_valid() {
             return Err(ProductBusinessErrors::not_found(
                 self.data.request.product_id.value(),
@@ -43,6 +48,7 @@ impl BuildSupplierProductContext for Context<Validated, ValidatedContextData> {
         let request = self.data.request;
         let supplier_product = SupplierProduct::new(
             SupplierProductId::new(create_tsid()),
+            request.supplier_id,
             request.product_id,
             request.organization_id,
             request.sku,

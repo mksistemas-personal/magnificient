@@ -9,7 +9,7 @@ use std::{
 
 #[derive(Debug, Clone, Default)]
 pub struct InMemorySupplierProductRepository {
-    items: Arc<RwLock<HashMap<(u64, Option<u64>), SupplierProduct>>>,
+    items: Arc<RwLock<HashMap<(u64, u64, Option<u64>), SupplierProduct>>>,
 }
 
 #[async_trait]
@@ -20,6 +20,7 @@ impl SupplierProductRepository for InMemorySupplierProductRepository {
         supplier_product: &SupplierProduct,
     ) -> Result<SupplierProduct, BusinessError> {
         let key = (
+            supplier_product.supplier_id().number(),
             supplier_product.product_id().number(),
             supplier_product
                 .organization_id()
@@ -32,6 +33,7 @@ impl SupplierProductRepository for InMemorySupplierProductRepository {
         let existing = items.entry(key).or_insert_with(|| supplier_product.clone());
         *existing = SupplierProduct::new(
             existing.id(),
+            supplier_product.supplier_id(),
             supplier_product.product_id(),
             supplier_product.organization_id(),
             supplier_product.sku().map(str::to_owned),

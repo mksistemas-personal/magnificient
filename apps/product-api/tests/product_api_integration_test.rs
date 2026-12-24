@@ -217,6 +217,8 @@ async fn protected_product_routes_reject_requests_without_a_bearer_token() {
 #[tokio::test]
 async fn create_supplier_product_endpoint_accepts_missing_organization() {
     let (app, organization_ids) = setup_tenant_test_app();
+    let supplier_id = TSID::from(8000_u64);
+    let other_supplier_id = TSID::from(8001_u64);
     let product_response = app
         .clone()
         .oneshot(
@@ -255,6 +257,7 @@ async fn create_supplier_product_endpoint_accepts_missing_organization() {
                 .body(Body::from(
                     json!({
                         "product_id": product_id,
+                        "supplier_id": supplier_id.to_string(),
                         "organization_id": organization_ids[0].to_string(),
                         "sku": "INITIAL-SKU",
                         "price": 12.50
@@ -269,8 +272,13 @@ async fn create_supplier_product_endpoint_accepts_missing_organization() {
         response_json(initial_supplier_product_response).await;
     assert_eq!(status, StatusCode::CREATED);
     assert_eq!(initial_supplier_products.as_array().unwrap().len(), 1);
+    assert_eq!(
+        initial_supplier_products[0]["supplier_id"].as_str(),
+        Some(supplier_id.to_string().as_str())
+    );
 
     let supplier_product_response = app
+        .clone()
         .oneshot(
             Request::builder()
                 .method(Method::POST)
@@ -279,6 +287,7 @@ async fn create_supplier_product_endpoint_accepts_missing_organization() {
                 .body(Body::from(
                     json!({
                         "product_id": product_id,
+                        "supplier_id": supplier_id.to_string(),
                         "sku": "SUPPLIER-SKU-100",
                         "price": 24.50
                     })
@@ -299,6 +308,40 @@ async fn create_supplier_product_endpoint_accepts_missing_organization() {
     assert!(supplier_products[0]["organization_id"].is_null());
     assert_eq!(supplier_products[0]["sku"], "SUPPLIER-SKU-100");
     assert_eq!(supplier_products[0]["price"], 24.50);
+
+    let other_supplier_product_response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products/suppliers")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "product_id": product_id,
+                        "supplier_id": other_supplier_id.to_string(),
+                        "organization_id": organization_ids[0].to_string(),
+                        "sku": "OTHER-SUPPLIER-SKU",
+                        "price": 30.00
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let (status, other_supplier_products) = response_json(other_supplier_product_response).await;
+
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(other_supplier_products.as_array().unwrap().len(), 1);
+    assert_eq!(
+        other_supplier_products[0]["supplier_id"].as_str(),
+        Some(other_supplier_id.to_string().as_str())
+    );
+    assert_ne!(
+        other_supplier_products[0]["id"],
+        initial_supplier_products[0]["id"]
+    );
 }
 
 #[tokio::test]
@@ -310,7 +353,37 @@ async fn create_supplier_product_endpoint_rejects_invalid_product_id() {
                 .method(Method::POST)
                 .uri("/api/v1/test-tenant/products/suppliers")
                 .header(header::CONTENT_TYPE, "application/json")
-                .body(Body::from(json!({ "product_id": "invalid" }).to_string()))
+                .body(Body::from(
+                    json!({
+                        "product_id": "invalid",
+                        "supplier_id": TSID::from(8000_u64).to_string()
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn create_supplier_product_endpoint_rejects_invalid_supplier_id() {
+    let (app, _) = setup_tenant_test_app();
+    let response = app
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products/suppliers")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "product_id": TSID::from(8000_u64).to_string(),
+                        "supplier_id": "invalid"
+                    })
+                    .to_string(),
+                ))
                 .unwrap(),
         )
         .await

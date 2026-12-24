@@ -1,5 +1,5 @@
 use crate::domain::{
-    OrganizationId, SupplierProduct, SupplierProductId, SupplierProductRepository,
+    OrganizationId, SupplierId, SupplierProduct, SupplierProductId, SupplierProductRepository,
 };
 use crate::errors::ProductBusinessErrors;
 use async_trait::async_trait;
@@ -11,6 +11,7 @@ use tsid::TSID;
 #[derive(sqlx::FromRow)]
 struct SupplierProductRow {
     id: i64,
+    supplier_id: i64,
     product_id: i64,
     organization_id: Option<i64>,
     sku: Option<String>,
@@ -21,6 +22,7 @@ impl From<SupplierProductRow> for SupplierProduct {
     fn from(row: SupplierProductRow) -> Self {
         Self::new(
             SupplierProductId::new(TSID::from(row.id as u64)),
+            SupplierId::new(TSID::from(row.supplier_id as u64)),
             crate::domain::ProductId::new(TSID::from(row.product_id as u64)),
             row.organization_id
                 .map(|id| OrganizationId::new(TSID::from(id as u64))),
@@ -50,15 +52,18 @@ impl SupplierProductRepository for PostgresSupplierProductRepository {
             Some(organization_id) => {
                 sqlx::query_as::<_, SupplierProductRow>(
                     r#"
-                        INSERT INTO supplier_products (id, product_id, organization_id, sku, price)
-                        VALUES ($1, $2, $3, $4, $5)
-                        ON CONFLICT (product_id, organization_id) WHERE organization_id IS NOT NULL
+                        INSERT INTO supplier_products
+                            (id, supplier_id, product_id, organization_id, sku, price)
+                        VALUES ($1, $2, $3, $4, $5, $6)
+                        ON CONFLICT (supplier_id, product_id, organization_id)
+                            WHERE supplier_id IS NOT NULL AND organization_id IS NOT NULL
                         DO UPDATE SET sku = EXCLUDED.sku, price = EXCLUDED.price
-                        RETURNING id, product_id, organization_id, sku,
+                        RETURNING id, supplier_id, product_id, organization_id, sku,
                                   price::DOUBLE PRECISION AS price
                     "#,
                 )
                 .bind(supplier_product.id().number() as i64)
+                .bind(supplier_product.supplier_id().number() as i64)
                 .bind(supplier_product.product_id().number() as i64)
                 .bind(organization_id.number() as i64)
                 .bind(supplier_product.sku())
@@ -69,15 +74,18 @@ impl SupplierProductRepository for PostgresSupplierProductRepository {
             None => {
                 sqlx::query_as::<_, SupplierProductRow>(
                     r#"
-                        INSERT INTO supplier_products (id, product_id, organization_id, sku, price)
-                        VALUES ($1, $2, NULL, $3, $4)
-                        ON CONFLICT (product_id) WHERE organization_id IS NULL
+                        INSERT INTO supplier_products
+                            (id, supplier_id, product_id, organization_id, sku, price)
+                        VALUES ($1, $2, $3, NULL, $4, $5)
+                        ON CONFLICT (supplier_id, product_id)
+                            WHERE supplier_id IS NOT NULL AND organization_id IS NULL
                         DO UPDATE SET sku = EXCLUDED.sku, price = EXCLUDED.price
-                        RETURNING id, product_id, organization_id, sku,
+                        RETURNING id, supplier_id, product_id, organization_id, sku,
                                   price::DOUBLE PRECISION AS price
                     "#,
                 )
                 .bind(supplier_product.id().number() as i64)
+                .bind(supplier_product.supplier_id().number() as i64)
                 .bind(supplier_product.product_id().number() as i64)
                 .bind(supplier_product.sku())
                 .bind(supplier_product.price())

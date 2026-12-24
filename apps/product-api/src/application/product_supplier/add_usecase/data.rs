@@ -1,7 +1,8 @@
-use crate::domain::{OrganizationId, ProductId, SupplierProduct};
+use crate::domain::{OrganizationId, ProductId, SupplierId, SupplierProduct};
 
 #[derive(Debug, Clone)]
 pub struct CreateSupplierProductRequest {
+    pub supplier_id: SupplierId,
     pub product_id: ProductId,
     pub organization_id: Option<OrganizationId>,
     pub sku: Option<String>,

@@ -1,7 +1,7 @@
 use crate::application::{
     CreateProductRequest, CreateSupplierProductRequest, UpdateProductRequest,
 };
-use crate::domain::{OrganizationId, Product, ProductId, SupplierProduct};
+use crate::domain::{OrganizationId, Product, ProductId, SupplierId, SupplierProduct};
 use crate::errors::ProductBusinessErrors;
 use serde::{Deserialize, Serialize};
 use shared::entities::{AuditFields, BusinessError, default_user};
@@ -35,6 +35,7 @@ impl TryFrom<CreateProductDto> for CreateProductRequest {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct CreateSupplierProductDto {
+    pub supplier_id: String,
     pub product_id: String,
     pub organization_id: Option<String>,
     pub sku: Option<String>,
@@ -46,6 +47,9 @@ impl TryFrom<CreateSupplierProductDto> for CreateSupplierProductRequest {
 
     fn try_from(dto: CreateSupplierProductDto) -> Result<Self, Self::Error> {
         Ok(Self {
+            supplier_id: dto.supplier_id.parse::<SupplierId>().map_err(|_| {
+                ApiError::BadRequest(ProductBusinessErrors::SUPPLIER_ID_INVALID.into())
+            })?,
             product_id: dto.product_id.parse::<ProductId>().map_err(|_| {
                 ApiError::BadRequest(ProductBusinessErrors::PRODUCT_ID_INVALID.into())
             })?,
@@ -123,6 +127,7 @@ impl From<Product> for ProductResponseDto {
 #[derive(Debug, Clone, Serialize)]
 pub struct SupplierProductResponseDto {
     pub id: String,
+    pub supplier_id: String,
     pub product_id: String,
     pub organization_id: Option<String>,
     pub sku: Option<String>,
@@ -133,6 +138,7 @@ impl From<SupplierProduct> for SupplierProductResponseDto {
     fn from(supplier_product: SupplierProduct) -> Self {
         Self {
             id: supplier_product.id().to_string(),
+            supplier_id: supplier_product.supplier_id().to_string(),
             product_id: supplier_product.product_id().to_string(),
             organization_id: supplier_product
                 .organization_id()

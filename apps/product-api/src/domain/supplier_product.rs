@@ -6,9 +6,15 @@ pub struct SupplierProductMarker;
 
 pub type SupplierProductId = EntityId<SupplierProductMarker>;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+pub struct SupplierMarker;
+
+pub type SupplierId = EntityId<SupplierMarker>;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct SupplierProduct {
     id: SupplierProductId,
+    supplier_id: SupplierId,
     product_id: ProductId,
     organization_id: Option<OrganizationId>,
     sku: Option<String>,
@@ -18,6 +24,7 @@ pub struct SupplierProduct {
 impl SupplierProduct {
     pub fn new(
         id: SupplierProductId,
+        supplier_id: SupplierId,
         product_id: ProductId,
         organization_id: Option<OrganizationId>,
         sku: Option<String>,
@@ -25,6 +32,7 @@ impl SupplierProduct {
     ) -> Self {
         Self {
             id,
+            supplier_id,
             product_id,
             organization_id,
             sku,
@@ -34,6 +42,10 @@ impl SupplierProduct {
 
     pub fn id(&self) -> SupplierProductId {
         self.id
+    }
+
+    pub fn supplier_id(&self) -> SupplierId {
+        self.supplier_id
     }
 
     pub fn product_id(&self) -> ProductId {

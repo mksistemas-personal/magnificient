@@ -9,7 +9,8 @@ use product_api::adapters::api::AppState;
 use product_api::adapters::consumer::OrganizationEventHandler;
 use product_api::config::ProductAppConfig;
 use product_api::domain::{
-    OrganizationId, ProductId, SupplierProduct, SupplierProductId, SupplierProductRepository,
+    OrganizationId, ProductId, SupplierId, SupplierProduct, SupplierProductId,
+    SupplierProductRepository,
 };
 use product_api::infrastructure::PostgresSupplierProductRepository;
 use sqlx::PgPool;
@@ -259,6 +260,8 @@ async fn supplier_product_repository_upserts_records_with_optional_organization(
 
     let organization_id = TSID::from(8_765_432u64);
     let product_id = TSID::from(9_000_000u64);
+    let supplier_id = SupplierId::new(TSID::from(9_200_000u64));
+    let other_supplier_id = SupplierId::new(TSID::from(9_200_001u64));
     let seed_result = async {
         let insert_organization = format!(
             "INSERT INTO \"{}\".organizations \
@@ -303,6 +306,7 @@ async fn supplier_product_repository_upserts_records_with_optional_organization(
                 &mut connection,
                 &SupplierProduct::new(
                     SupplierProductId::new(TSID::from(9_100_000u64)),
+                    supplier_id,
                     ProductId::new(product_id),
                     None,
                     Some("UNSCOPED-SKU".to_owned()),
@@ -316,6 +320,7 @@ async fn supplier_product_repository_upserts_records_with_optional_organization(
                 &mut connection,
                 &SupplierProduct::new(
                     SupplierProductId::new(TSID::from(9_100_001u64)),
+                    supplier_id,
                     ProductId::new(product_id),
                     None,
                     Some("UPDATED-UNSCOPED-SKU".to_owned()),
@@ -329,6 +334,7 @@ async fn supplier_product_repository_upserts_records_with_optional_organization(
                 &mut connection,
                 &SupplierProduct::new(
                     SupplierProductId::new(TSID::from(9_100_002u64)),
+                    supplier_id,
                     ProductId::new(product_id),
                     Some(OrganizationId::new(organization_id)),
                     Some("SCOPED-SKU".to_owned()),
@@ -337,8 +343,23 @@ async fn supplier_product_repository_upserts_records_with_optional_organization(
             )
             .await
             .expect("organization-scoped supplier product should be inserted");
+        let other_supplier_product = repository
+            .save_or_update(
+                &mut connection,
+                &SupplierProduct::new(
+                    SupplierProductId::new(TSID::from(9_100_003u64)),
+                    other_supplier_id,
+                    ProductId::new(product_id),
+                    Some(OrganizationId::new(organization_id)),
+                    Some("OTHER-SUPPLIER-SKU".to_owned()),
+                    Some(25.0),
+                ),
+            )
+            .await
+            .expect("another supplier product should be inserted separately");
 
         assert_eq!(updated.id(), first.id());
+        assert_eq!(updated.supplier_id(), supplier_id);
         assert_eq!(updated.organization_id(), None);
         assert_eq!(updated.sku(), Some("UPDATED-UNSCOPED-SKU"));
         assert_eq!(updated.price(), Some(17.5));
@@ -346,6 +367,8 @@ async fn supplier_product_repository_upserts_records_with_optional_organization(
             organization_scoped.organization_id(),
             Some(OrganizationId::new(organization_id))
         );
+        assert_eq!(other_supplier_product.supplier_id(), other_supplier_id);
+        assert_ne!(other_supplier_product.id(), organization_scoped.id());
 
         sqlx::query("RESET search_path")
             .execute(&mut *connection)

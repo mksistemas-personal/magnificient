@@ -1,10 +1,11 @@
 use crate::adapters::api::product_dto::{
-    CreateProductDto, DeleteProductParams, FindProductsParams, ProductResponseDto,
-    UpdateProductDto, map_api_error, parse_id,
+    CreateProductDto, CreateSupplierProductDto, DeleteProductParams, FindProductsParams,
+    ProductResponseDto, SupplierProductResponseDto, UpdateProductDto, map_api_error, parse_id,
 };
 use crate::adapters::api::state::AppState;
 use crate::application::{
-    CreateProductRequest, DeleteProductRequest, FindProductsRequest, GetProductByIdRequest,
+    CreateProductRequest, CreateSupplierProductRequest, DeleteProductRequest, FindProductsRequest,
+    GetProductByIdRequest,
 };
 use crate::constants::{EVENT_SOURCE, PRODUCT_OUTPUT_EXCHANGE, ROUTING_KEY};
 use crate::domain::ProductId;
@@ -32,6 +33,24 @@ pub async fn create_product(
     let event = product_added_event(&product);
     publish_message(state, &event).await?;
     Ok((StatusCode::CREATED, Json(ProductResponseDto::from(product))))
+}
+
+pub async fn create_supplier_product(
+    State(state): State<AppState>,
+    Path(tenant): Path<String>,
+    Json(payload): Json<CreateSupplierProductDto>,
+) -> Result<impl IntoResponse, ApiError> {
+    let state = tenant_state(&state, &tenant).await?;
+    let request: CreateSupplierProductRequest = payload.try_into()?;
+    let supplier_products = state
+        .create_supplier_product
+        .execute(request)
+        .await
+        .map_err(map_api_error)?
+        .into_iter()
+        .map(SupplierProductResponseDto::from)
+        .collect::<Vec<_>>();
+    Ok((StatusCode::CREATED, Json(supplier_products)))
 }
 
 pub async fn update_product(

@@ -1,9 +1,9 @@
-use crate::application::ProductPersistence;
-use crate::application::update_usecase::data::{InitialContextData, UpdateProductRequest};
-use crate::application::update_usecase::states::Initial;
-use crate::application::update_usecase::steps::{
+use super::data::{InitialContextData, UpdateProductRequest};
+use super::states::Initial;
+use super::steps::{
     ChangeProductContext, LoadProductContext, PersistProductContext, ValidateInitialContext,
 };
+use crate::application::ProductPersistence;
 use crate::domain::Product;
 use async_trait::async_trait;
 use shared::entities::{AsyncUpdateEntityUseCase, BusinessError, Context};

@@ -1,7 +1,7 @@
+use super::data::{DeleteProductRequest, InitialContextData};
+use super::states::Initial;
+use super::steps::{DeleteProductContext, ValidateInitialContext};
 use crate::application::ProductPersistence;
-use crate::application::delete_usecase::data::{DeleteProductRequest, InitialContextData};
-use crate::application::delete_usecase::states::Initial;
-use crate::application::delete_usecase::steps::{DeleteProductContext, ValidateInitialContext};
 use async_trait::async_trait;
 use shared::entities::{AsyncDeleteEntityUseCase, BusinessError, Context};
 #[derive(Clone)]

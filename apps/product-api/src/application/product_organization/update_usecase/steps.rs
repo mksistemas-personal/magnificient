@@ -1,9 +1,9 @@
-use crate::application::ProductBusinessErrors;
-use crate::application::ProductPersistence;
-use crate::application::update_usecase::data::{
+use super::data::{
     ChangedContextData, InitialContextData, LoadedContextData, ValidatedContextData,
 };
-use crate::application::update_usecase::states::{Changed, Initial, Loaded, ProductValidated};
+use super::states::{Changed, Initial, Loaded, ProductValidated};
+use crate::application::ProductBusinessErrors;
+use crate::application::ProductPersistence;
 use crate::domain::Product;
 use async_trait::async_trait;
 use shared::entities::{BusinessError, Context};

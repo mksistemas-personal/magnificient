@@ -1,18 +1,15 @@
-mod add_usecase;
-mod all_usecase;
-mod by_id_usecase;
-mod delete_organization_products_usecase;
-mod delete_usecase;
 mod persistence;
-mod update_usecase;
+mod product_organization;
+mod product_supplier;
+mod product_supplier_persistence;
 
 pub use crate::errors::ProductBusinessErrors;
-pub use add_usecase::{CreateProductRequest, CreateProductService};
-pub use all_usecase::{FindProductsRequest, FindProductsService};
-pub use by_id_usecase::{GetProductByIdRequest, GetProductByIdService};
-pub use delete_organization_products_usecase::{
-    DeleteOrganizationProductsRequest, DeleteOrganizationProductsService,
-};
-pub use delete_usecase::{DeleteProductRequest, DeleteProductService};
 pub use persistence::ProductPersistence;
-pub use update_usecase::{UpdateProductRequest, UpdateProductService};
+pub use product_organization::{
+    CreateProductRequest, CreateProductService, DeleteOrganizationProductsRequest,
+    DeleteOrganizationProductsService, DeleteProductRequest, DeleteProductService,
+    FindProductsRequest, FindProductsService, GetProductByIdRequest, GetProductByIdService,
+    UpdateProductRequest, UpdateProductService,
+};
+pub use product_supplier::{CreateSupplierProductRequest, CreateSupplierProductService};
+pub use product_supplier_persistence::ProductSupplierPersistence;

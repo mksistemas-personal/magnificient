@@ -34,7 +34,7 @@ async fn setup_database(
     let db = DatabaseConnection::connect_with_config(&config.database).await?;
     let migrator = migrator_with_table(
         combine_migrators([shared::database::migrator(), sqlx::migrate!("./migrations")]),
-        "client_api_migrations",
+        "migrations_client_api",
     );
     let tenant_slugs: Vec<String> =
         sqlx::query_scalar("SELECT slug FROM public.tenants WHERE active = TRUE ORDER BY slug")

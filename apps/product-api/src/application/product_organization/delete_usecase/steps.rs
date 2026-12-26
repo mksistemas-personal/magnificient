@@ -1,5 +1,5 @@
-use crate::application::delete_usecase::data::{InitialContextData, ValidatedContextData};
-use crate::application::delete_usecase::states::{Initial, Validated};
+use super::data::{InitialContextData, ValidatedContextData};
+use super::states::{Initial, Validated};
 use crate::application::{ProductBusinessErrors, ProductPersistence};
 use async_trait::async_trait;
 use shared::entities::{BusinessError, Context};

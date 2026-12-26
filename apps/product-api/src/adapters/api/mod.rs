@@ -4,7 +4,8 @@ mod routes;
 mod state;
 
 pub use product_dto::{
-    CreateProductDto, DeleteProductParams, FindProductsParams, ProductResponseDto, UpdateProductDto,
+    CreateProductDto, CreateSupplierProductDto, DeleteProductParams, FindProductsParams,
+    ProductResponseDto, SupplierProductResponseDto, UpdateProductDto,
 };
 pub use routes::create_router;
 pub use state::AppState;

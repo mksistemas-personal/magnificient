@@ -12,7 +12,7 @@ use product_api::application::{
 };
 use product_api::config::{AuthConfig, LoggingConfig, ProductAppConfig, ServerConfig};
 use product_api::domain::{OrganizationId, ProductId};
-use product_api::infrastructure::InMemoryProductRepository;
+use product_api::infrastructure::{InMemoryProductRepository, InMemorySupplierProductRepository};
 use serde_json::{Value, json};
 use shared::errors::api_error::ApiError;
 use shared::types::PageRequest;
@@ -76,6 +76,25 @@ fn setup_test_app_with_auth(passthrough_mode: axum_keycloak_auth::PassthroughMod
         shared::auth::create_keycloak_layer_with_passthrough(&auth_config, passthrough_mode)
             .expect("test Keycloak auth layer should be valid");
     create_router(state, auth_layer)
+}
+
+fn setup_tenant_test_app() -> (axum::Router, Vec<TSID>) {
+    let config = Arc::new(test_app_config());
+    let db = database::DatabaseConnection::connect_lazy_with_config(&config.database);
+    let organization_ids = vec![TSID::from(7000_u64), TSID::from(7001_u64)];
+    let state = AppState::new_with_repositories(
+        config.clone(),
+        db,
+        "test-tenant",
+        InMemoryProductRepository::new(),
+        InMemorySupplierProductRepository::default(),
+    );
+    let auth_layer = shared::auth::create_keycloak_layer_with_passthrough(
+        &config.auth,
+        axum_keycloak_auth::PassthroughMode::Pass,
+    )
+    .expect("test Keycloak auth layer should be valid");
+    (create_router(state, auth_layer), organization_ids)
 }
 
 fn map_api_error<E>(error: E) -> ApiError
@@ -193,6 +212,184 @@ async fn protected_product_routes_reject_requests_without_a_bearer_token() {
         .unwrap();
 
     assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn create_supplier_product_endpoint_accepts_missing_organization() {
+    let (app, organization_ids) = setup_tenant_test_app();
+    let supplier_id = TSID::from(8000_u64);
+    let other_supplier_id = TSID::from(8001_u64);
+    let product_response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "organization_id": organization_ids[0].to_string(),
+                        "name": "Supplier product",
+                        "sku": "SUP-100",
+                        "price": 19.95,
+                        "created_by": "integration-test"
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let (status, product) = response_json(product_response).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let product_id = product["id"]
+        .as_str()
+        .expect("created product should have an id")
+        .to_owned();
+
+    let initial_supplier_product_response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products/suppliers")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "product_id": product_id,
+                        "supplier_id": supplier_id.to_string(),
+                        "organization_id": organization_ids[0].to_string(),
+                        "sku": "INITIAL-SKU",
+                        "price": 12.50
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let (status, initial_supplier_products) =
+        response_json(initial_supplier_product_response).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(initial_supplier_products.as_array().unwrap().len(), 1);
+    assert_eq!(
+        initial_supplier_products[0]["supplier_id"].as_str(),
+        Some(supplier_id.to_string().as_str())
+    );
+
+    let supplier_product_response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products/suppliers")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "product_id": product_id,
+                        "supplier_id": supplier_id.to_string(),
+                        "sku": "SUPPLIER-SKU-100",
+                        "price": 24.50
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let (status, supplier_products) = response_json(supplier_product_response).await;
+
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(supplier_products.as_array().unwrap().len(), 1);
+    assert_eq!(
+        supplier_products[0]["product_id"].as_str(),
+        Some(product_id.as_str())
+    );
+    assert!(supplier_products[0]["organization_id"].is_null());
+    assert_eq!(supplier_products[0]["sku"], "SUPPLIER-SKU-100");
+    assert_eq!(supplier_products[0]["price"], 24.50);
+
+    let other_supplier_product_response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products/suppliers")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "product_id": product_id,
+                        "supplier_id": other_supplier_id.to_string(),
+                        "organization_id": organization_ids[0].to_string(),
+                        "sku": "OTHER-SUPPLIER-SKU",
+                        "price": 30.00
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let (status, other_supplier_products) = response_json(other_supplier_product_response).await;
+
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(other_supplier_products.as_array().unwrap().len(), 1);
+    assert_eq!(
+        other_supplier_products[0]["supplier_id"].as_str(),
+        Some(other_supplier_id.to_string().as_str())
+    );
+    assert_ne!(
+        other_supplier_products[0]["id"],
+        initial_supplier_products[0]["id"]
+    );
+}
+
+#[tokio::test]
+async fn create_supplier_product_endpoint_rejects_invalid_product_id() {
+    let (app, _) = setup_tenant_test_app();
+    let response = app
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products/suppliers")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "product_id": "invalid",
+                        "supplier_id": TSID::from(8000_u64).to_string()
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn create_supplier_product_endpoint_rejects_invalid_supplier_id() {
+    let (app, _) = setup_tenant_test_app();
+    let response = app
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/test-tenant/products/suppliers")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "product_id": TSID::from(8000_u64).to_string(),
+                        "supplier_id": "invalid"
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
 }
 
 #[tokio::test]
